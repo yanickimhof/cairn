@@ -3,7 +3,6 @@
 import hashlib
 import os
 import re
-import tempfile
 import threading
 from datetime import datetime
 from pathlib import Path
@@ -122,48 +121,6 @@ class Store:
                     continue
                 digest.update(("%s:%d:%d:%d;" % (path.name, stat.st_mtime_ns, stat.st_size, stat.st_ino)).encode("utf-8"))
         return digest.hexdigest()
-
-    # Recordings the person deleted on this computer only: they stay on the Pocket but are never imported again.
-
-    def ignored_files(self):
-        """{name: (size, mtime) or None}: the deleted recordings, and which file each one was when it was deleted."""
-        out = {}
-        try:
-            lines = (self.folder / "ignored.txt").read_text(encoding="utf-8").splitlines()
-        except OSError:
-            return out
-        for line in lines:
-            name, _tab, rest = line.partition("\t")
-            if not name:
-                continue
-            try:
-                size, mtime = rest.split("\t")
-                out[name] = (int(size), int(mtime))
-            except ValueError:
-                out[name] = None
-        return out
-
-    def ignored(self):
-        return set(self.ignored_files())
-
-    def is_ignored(self, rel, size, mtime):
-        """Whether this file is a recording the person deleted. A name used again by another recording is not."""
-        files = self.ignored_files()
-        if rel not in files:
-            return False
-        return files[rel] is None or files[rel] == (size, mtime)
-
-    def ignore(self, rel, on=True, size=None, mtime=None):
-        with self.lock:
-            items = self.ignored_files()
-            if on:
-                items[rel] = (size, mtime) if size is not None and mtime is not None else items.get(rel)
-            else:
-                items.pop(rel, None)
-            fd, tmp = tempfile.mkstemp(dir=str(self.folder), prefix="ignored.", suffix=".tmp")
-            with os.fdopen(fd, "w", encoding="utf-8") as handle:
-                handle.write("\n".join(name + ("\t%d\t%d" % items[name] if items[name] else "") for name in sorted(items)))
-            os.replace(tmp, self.folder / "ignored.txt")  # atomic: a crash cannot empty the list
 
     def tag_counts(self):
         return tags.counts(self.slim())

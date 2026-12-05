@@ -85,8 +85,7 @@ class AdvisedProfileTest(unittest.TestCase):
 class FirstStepsTest(unittest.TestCase):
     def check(self, ram):
         with mock.patch.object(setup.llm, "available", return_value=False), mock.patch.object(setup.system, "ram_gb", return_value=ram), \
-                mock.patch.object(setup, "_free_gb", return_value=50), mock.patch.object(setup.pocket, "find_pocket", return_value=None), \
-                mock.patch.object(setup.pocket, "volumes_without_record", return_value=False):
+                mock.patch.object(setup, "_free_gb", return_value=50):
             return {c["id"]: c for c in setup.check()["checks"]}
 
     def test_the_advised_profile_is_shown_and_never_blocks(self):

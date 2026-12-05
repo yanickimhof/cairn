@@ -1,4 +1,4 @@
-"""Background work: import from the Pocket, transcribe, summarize. One job at a time."""
+"""Background work: process the waiting recordings, transcribe, summarize. One job at a time."""
 
 import math
 import contextlib
@@ -9,7 +9,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import awake, config, diarize, embed, llm, lock, pocket, privacy, score, speech, system, templates, vault, vocab, voices
+from . import awake, config, diarize, embed, llm, lock, privacy, score, speech, system, templates, upload, vocab, voices
 from .notes import guess_date, make_id
 
 
@@ -32,7 +32,6 @@ class Jobs:
         self._state = {"running": False, "kind": "", "step": "", "id": None, "done": 0, "total": 0, "pct": None, "part": 0, "parts": 0, "errors": []}
         self.cancelled = False
         self.paused = False  # set by Stop: automatic processing waits for new recordings or a manual start
-        self.secure_wanted = False  # the person asked to secure the Pocket while another job was running
         self.llm_blocked_until = 0.0  # after a failed check of the model server, automatic processing waits a little
         self.interrupted_pending = False
         self.after_unlock()
@@ -168,11 +167,11 @@ class Jobs:
 
     def _drop_audio(self, note):
         """Privacy mode: once the transcript and summary are saved, the audio is overwritten and removed from this computer.
-        The recording on the Pocket is not touched. A failure leaves the audio in place and is tried again at the next processing."""
+        A failure leaves the audio in place and is tried again at the next processing."""
         path = Path(note.get("audio") or "")
         try:
             if path.is_file():
-                pocket.shred(path, path.stat().st_size)
+                upload.shred(path, path.stat().st_size)
                 path.unlink()
             note["audio_removed"] = True
             self.store.save(note)
@@ -262,11 +261,8 @@ class Jobs:
     # Import
 
     def start_import(self):
+        """Process now: the waiting recordings are transcribed and summarized without waiting for automatic processing."""
         self._start("import", self._import)
-
-    def start_sync(self):
-        """Copy the new recordings from the Pocket without processing them: the person sees them all and decides."""
-        self._start("sync", self._import, False)
 
     def start_queue(self):
         """Process the recordings that are waiting (automatic processing)."""
@@ -313,101 +309,9 @@ class Jobs:
             raise
         self._set(step="", done=0, total=0)
 
-    def start_secure(self):
-        """Copy what is new on the Pocket, then encrypt every recording on it."""
-        self._start("secure", self._import, False, True)
-
-    def _import(self, process=True, secure=False):
-        settings = config.load_settings()
-        source = pocket.find_pocket()
-        if source:
-            listing = pocket.scan(source)
-            wanted = secure or self.secure_wanted or settings.get("pocket_secure_auto", False)
-            files = [e for e in listing.readable if not self.store.is_ignored(e.rel, e.size, e.mtime)]
-            self._set(step="copying", total=len(files), done=0)
-            audio_dir = Path(settings["audio_dir"])
-            for index, entry in enumerate(files):
-                self._set(done=index)
-                try:
-                    self._copy_one(entry, audio_dir, listing.key)
-                except OSError as error:
-                    self._fail("%s: %s" % (entry.rel, error))
-                    if not source.exists():  # the Pocket was unplugged: the rest will be copied at the next connection
-                        break
-            if wanted and listing.header and listing.key and source.exists():
-                self.secure_wanted = False
-                self._seal_all(source, listing, audio_dir)
-            elif secure:
-                self.secure_wanted = False
-                self._fail("The Pocket is locked: enter its password first." if listing.header else "The Pocket has no vault yet.")
-        self._set(step="", done=0, total=0)
-        if process:
-            self._drain(settings)
-        elif settings.get("autoprocess", False) and not self.paused:
-            self._drain(settings, automatic=True)  # automatic processing starts as soon as the copy is done, not at the next check
-
-    def _seal_all(self, source, listing, audio_dir):
-        """Encrypt the plain recordings of the Pocket. Each one is already on this computer, byte for byte (checked
-        again here) before its plain version is replaced."""
-        pocket.clean_leftovers(source)
-        twins = {(e.rel, e.size, e.mtime) for e in listing.sealed}
-        for entry in [e for e in listing.plain if (e.rel, e.size, e.mtime) in twins]:  # a crash left the same recording twice: one is enough
-            try:
-                pocket.shred(entry.path, entry.size)
-                entry.path.unlink()
-            except OSError as error:
-                self._fail("%s: %s" % (entry.rel, error))
-        todo = [e for e in listing.plain if (e.rel, e.size, e.mtime) not in twins and self.store.find_source(e.rel, e.size, e.mtime, light=True)]
-        self._set(step="securing", total=len(todo), done=0)
-        index = vault.load_index(listing.header["id"])
-        for position, entry in enumerate(todo):
-            if self.cancelled or not source.exists():
-                break
-            self._set(done=position)
-            note = self.store.find_source(entry.rel, entry.size, entry.mtime, light=True)
-            if not note or not note.get("sha256") or not os.path.exists(note.get("audio", "")):
-                continue
-            try:
-                if lock.audio_sha256(note["audio"]) != note["sha256"]:  # the copy on this computer must still be the recording
-                    raise OSError("the copy on this computer no longer matches: it is copied again first")
-
-                fid, info = pocket.seal_entry(source, entry, listing.key, note["sha256"])
-                index[fid] = info
-                vault.save_index(listing.header["id"], index)
-            except OSError as error:
-                self._fail("%s: %s" % (entry.rel, error))
-                if not source.exists():
-                    break
-
-    def _copy_one(self, entry, audio_dir, key=None):
-        rel = entry.rel
-        existing = self.store.find_source(rel, entry.size, entry.mtime, light=True)
-        target = audio_dir / rel
-        if (
-            existing
-            and existing.get("sha256")
-            and existing.get("size") == entry.size
-            and existing.get("mtime") == entry.mtime
-            and (os.path.exists(existing.get("audio", "")) or existing.get("audio_removed"))  # privacy mode removed it on purpose: not fetched again
-        ):
-            return
-        existing = self.store.get(existing["id"]) if existing else None
-        note_id = make_id(rel)
-        if existing and existing.get("size") is not None and (existing.get("size"), existing.get("mtime")) != (entry.size, entry.mtime) \
-                and existing.get("status") not in ("waiting", "error", "skipped"):
-            # the Pocket reuses a name for another recording: the finished note and its audio are left alone, this one is a new note
-            note_id = make_id("%s#%d-%d" % (rel, entry.size, entry.mtime))
-            target = target.with_name("%s-%d%s" % (target.stem, entry.mtime, target.suffix))
-            existing = self.store.get(note_id) if self.store.exists(note_id) else None
-        digest = pocket.fetch(entry, target, key)
-        note = existing or {"id": note_id, "source": rel, "status": "waiting", "title": "", "level": None}
-        note.update(
-            audio=str(target), sha256=digest, size=entry.size, mtime=entry.mtime,
-            date=note.get("date") or guess_date(target, entry.mtime),
-            duration=note.get("duration") or pocket.estimate_duration(target),
-        )
-        self.store.save(note)
-        lock.seal_audio(target)  # with the lock on, a recording is sealed as soon as it is here
+    def _import(self):
+        """Process the recordings waiting in the audio folder (manual "Process now")."""
+        self._drain(config.load_settings())
 
     # Processing
 

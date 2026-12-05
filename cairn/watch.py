@@ -1,12 +1,12 @@
-"""Quiet background upkeep: new recordings are copied from the Pocket as soon as it is connected (unless turned off),
-recordings are processed by themselves only if the person turned that on, plus a daily privacy check and, unless turned off, a daily look for a new version."""
+"""Quiet background upkeep: recordings are processed by themselves only if the person turned that on, plus a daily
+privacy check and, unless turned off, a daily look for a new version."""
 
 import threading
 import time
 import traceback
 from datetime import datetime
 
-from . import battery, config, embed, jobs, lock, menubar, privacy
+from . import config, embed, jobs, lock, menubar, privacy
 
 DAY = 24 * 3600
 
@@ -24,11 +24,8 @@ class Watcher:
         self.app = app
         self.update_at = 0.0
         self.privacy_at = 0.0
-        self.sync_at = 0.0
         self.queue_at = 0.0
         self.index_at = 0.0
-        self.sync_hold = 0.0   # after a sync that ended in errors, the next one waits
-        self.synced = False
 
     def tick(self, now=None):
         """One pass. Does nothing while a job is running, so it never competes with the user's work."""
@@ -41,12 +38,6 @@ class Watcher:
             lock.lock_now()
             return
         settings = config.load_settings()
-        gauge = getattr(app, "gauge", None)
-        if gauge is not None and battery.available():
-            gauge.poll(now)  # a Bluetooth reading in the background: it never waits for, nor delays, a job
-        status = getattr(app, "status", None)
-        if status is not None and battery.available() and settings.get("pocket_key"):
-            status.poll(settings["pocket_key"], now)
         if app.jobs.snapshot()["running"]:
             return
         info = lock.info()
@@ -60,28 +51,6 @@ class Watcher:
                     return
             except Exception:  # noqa: BLE001
                 pass
-        try:
-            app.purge_pocket()
-        except OSError:
-            pass
-        if self.synced:
-            self.synced = False
-            if app.jobs.snapshot().get("errors"):
-                self.sync_hold = now + 900  # a recording that cannot be copied or sealed is not tried every minute
-        if now - self.sync_at >= 45 and now >= self.sync_hold:
-            pocket = app.pocket_state()
-            vault_state = (pocket.get("vault") or {}).get("state")
-            pending = getattr(app.jobs, "secure_wanted", False) and vault_state == "partial"
-            tidy = settings.get("pocket_secure_auto", False) and vault_state == "partial"  # recordings left plain by an earlier interruption
-            if (settings.get("autoimport", True) and pocket.get("new")) or pending or tidy:
-                self.sync_at = now  # at most one attempt every two minutes, so a failing copy never loops
-                app.jobs.paused = False  # new recordings are new work
-                try:
-                    app.jobs.start_sync()
-                    self.synced = True
-                except jobs.Busy:
-                    pass
-                return
         if settings.get("autoprocess", False) and not app.jobs.paused and now - self.queue_at >= 15 and now >= getattr(app.jobs, 'llm_blocked_until', 0.0) and app.waiting_count():
             self.queue_at = now
             try:

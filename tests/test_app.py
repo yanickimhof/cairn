@@ -76,6 +76,21 @@ def tone(path, seconds=2, rate=16000):
         w.writeframes(b"".join(struct.pack("<h", int(8000 * math.sin(n / 20))) for n in range(seconds * rate)))
 
 
+def upload_file(client, path, filename):
+    """Send one audio file through the manual import endpoint, the way the page does."""
+    data = Path(path).read_bytes()
+    conn = http.client.HTTPConnection("127.0.0.1", client.port, timeout=30)
+    headers = {
+        "Host": "127.0.0.1:%d" % client.port, "Cookie": client.cookie, "X-Cairn": "1",
+        "Content-Type": "application/octet-stream", "Content-Length": str(len(data)), "X-Filename": filename,
+    }
+    conn.request("POST", "/api/import/file", data, headers)
+    resp = conn.getresponse()
+    raw = resp.read()
+    conn.close()
+    return resp.status, json.loads(raw)
+
+
 class Client:
     def __init__(self, app, httpd):
         self.app, self.port = app, app.port
@@ -104,14 +119,14 @@ class AppTest(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         root = Path(cls.tmp.name)
-        cls.pocket = root / "Pocket" / "RECORD"
-        (cls.pocket / "2026-10-08").mkdir(parents=True)
-        tone(cls.pocket / "2026-10-08" / "20261008_080600.wav")
-        tone(cls.pocket / "2026-10-08" / "20261007_075500.wav", seconds=1)
+        incoming = root / "incoming"
+        incoming.mkdir(parents=True)
+        tone(incoming / "20261008_080600.wav")
+        tone(incoming / "20261007_075500.wav", seconds=1)
         cls.model = ThreadingHTTPServer(("127.0.0.1", 0), StubModel)
         threading.Thread(target=cls.model.serve_forever, daemon=True).start()
         os.environ.update(
-            CAIRN_HOME=str(root / "Cairn"), CAIRN_POCKET_DIR=str(cls.pocket), CAIRN_ENGINE="mlx",
+            CAIRN_HOME=str(root / "Cairn"), CAIRN_ENGINE="mlx",
             CAIRN_LLM="stub:1b", OLLAMA_HOST="127.0.0.1:%d" % cls.model.server_address[1],
             CAIRN_WHISPER_MODEL=str(root),
         )
@@ -128,6 +143,9 @@ class AppTest(unittest.TestCase):
         cls.app, cls.httpd = server.make_server(18765)
         threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
         cls.c = Client(cls.app, cls.httpd)
+        for name in ("20261008_080600.wav", "20261007_075500.wav"):  # the two recordings this suite expects "waiting"
+            status, body = upload_file(cls.c, incoming / name, name)
+            assert status == 200 and not body.get("duplicate"), (status, body)
 
     @classmethod
     def tearDownClass(cls):
@@ -160,11 +178,12 @@ class AppTest(unittest.TestCase):
         self.assertEqual(self.c.call("GET", "/api/state", cookie=False)[0], 403)
         self.assertEqual(self.c.call("GET", "/api/state", cookie=False, headers={"X-Cairn-Key": self.app.token})[0], 200)
 
-    def test_03_state_and_pocket(self):
+    def test_03_state(self):
         _, st = self.c.call("GET", "/api/state")
-        self.assertTrue(st["pocket"]["connected"])
-        self.assertEqual(st["pocket"]["count"], 2)
         self.assertTrue(st["ollama"])
+        self.assertNotIn("pocket", st)  # the Pocket vault and its status are gone: manual import is the only path
+        self.assertNotIn("battery", st)
+        self.assertNotIn("pocket_status", st)
         _, hidden = self.c.call("GET", "/api/state?list=0")
         self.assertNotIn("notes", hidden)
 
@@ -256,16 +275,16 @@ class AppTest(unittest.TestCase):
         from cairn import watch
 
         calls = []
-        jobs_ns = SimpleNamespace(snapshot=lambda: {"running": False}, start_privacy=lambda: None, start_sync=lambda: None,
+        jobs_ns = SimpleNamespace(snapshot=lambda: {"running": False}, start_privacy=lambda: None,
                                   start_queue=lambda: calls.append("queue"), paused=False)
-        app = SimpleNamespace(jobs=jobs_ns, pocket_state=lambda: {"new": 0}, waiting_count=lambda: 3, purge_pocket=lambda: 0,
+        app = SimpleNamespace(jobs=jobs_ns, waiting_count=lambda: 3,
                               check_update=lambda: {"available": False}, update_info=None)
         fresh = {"when": "2999-01-01T00:00:00"}
         with mock.patch.object(watch.privacy, "last_report", return_value=fresh):
-            with mock.patch.object(watch.config, "load_settings", return_value={"autoimport": True, "autocheck": False}):
+            with mock.patch.object(watch.config, "load_settings", return_value={"autocheck": False}):
                 watch.Watcher(app).tick(now=10**9)
             self.assertEqual(calls, [])  # off by default
-            with mock.patch.object(watch.config, "load_settings", return_value={"autoimport": True, "autocheck": False, "autoprocess": True}):
+            with mock.patch.object(watch.config, "load_settings", return_value={"autocheck": False, "autoprocess": True}):
                 watcher = watch.Watcher(app)
                 watcher.tick(now=10**9)
                 self.assertEqual(calls, ["queue"])
@@ -273,62 +292,16 @@ class AppTest(unittest.TestCase):
                 watcher.tick(now=10**9 + 500)
                 self.assertEqual(calls, ["queue"])
 
-    def test_08c_sync_copies_without_processing_and_the_badge_counts_what_is_new(self):
-        extra = self.pocket / "2026-10-12"
-        extra.mkdir(exist_ok=True)
-        tone(extra / "fresh.wav", seconds=1)
+    def test_08c_uploaded_file_waits_until_processed(self):
+        extra = Path(self.tmp.name) / "incoming" / "fresh.wav"
+        tone(extra, seconds=3)  # distinct from the setUpClass fixtures, so it is not seen as a duplicate
+        status, body = upload_file(self.c, extra, "fresh.wav")
+        self.assertEqual(status, 200)
+        self.assertFalse(body["duplicate"])
         _, st = self.c.call("GET", "/api/state")
-        self.assertGreaterEqual(st["pocket"]["new"], 1)
-        self.app.jobs.start_sync()
-        self.wait_idle()
-        _, st = self.c.call("GET", "/api/state")
-        self.assertEqual(st["pocket"]["new"], 0)
-        row = [n for n in st["notes"] if (self.c.call("GET", "/api/note/" + n["id"])[1].get("source") or "").endswith("fresh.wav")][0]
-        self.assertEqual(row["status"], "waiting")  # copied and visible, not processed
-        self.c.call("POST", "/api/note/%s/delete" % row["id"], {"pocket": True})
-
-    def test_08b_delete_erases_everywhere_and_waits_for_a_disconnected_pocket(self):
-        from unittest import mock
-
-        from cairn import pocket as pocket_module
-
-        extra_dir = self.pocket / "2026-10-09"
-        extra_dir.mkdir(exist_ok=True)
-        now, later = extra_dir / "now.wav", extra_dir / "later.wav"
-        tone(now, seconds=1)
-        tone(later, seconds=1)
-        self.assertEqual(self.c.call("POST", "/api/import")[0], 202)
-        self.wait_idle()
-        _, st = self.c.call("GET", "/api/state")
-        sources = {i: self.c.call("GET", "/api/note/" + i)[1] for i in [n["id"] for n in st["notes"]]}
-        now_id = [i for i, n in sources.items() if n["source"].endswith("now.wav")][0]
-        later_id = [i for i, n in sources.items() if n["source"].endswith("later.wav")][0]
-        audio_now, audio_later = sources[now_id]["audio"], sources[later_id]["audio"]
-        # Pocket connected: the file, the local copy and the note are all gone at once
-        code, out = self.c.call("POST", "/api/note/%s/delete" % now_id)
-        self.assertEqual((code, out["pocket"]), (200, True))
-        self.assertFalse(now.exists())
-        self.assertFalse(os.path.exists(audio_now))
-        self.assertEqual(self.c.call("GET", "/api/note/" + now_id)[0], 404)
-        # Pocket not connected: the note and local copy go now, the Pocket file at the next connection
-        with mock.patch.object(pocket_module, "find_pocket", return_value=None):
-            code, out = self.c.call("POST", "/api/note/%s/delete" % later_id)
-            self.assertEqual((code, out["pocket"]), (200, False))
-        self.assertTrue(later.exists())
-        self.assertFalse(os.path.exists(audio_later))
-        self.assertFalse(Path(audio_later).parent.exists())  # the dated folder goes with its last recording
-        self.assertTrue(Path(audio_now).parent.parent.is_dir())  # the Audio folder itself stays
-        self.assertEqual(self.app.purge_pocket(), 1)  # the Pocket is connected again
-        self.assertFalse(later.exists())
-        self.assertEqual(self.app.store.ignored(), set())
-        self.assertEqual(self.c.call("POST", "/api/import")[0], 202)
-        self.wait_idle()
-        _, st = self.c.call("GET", "/api/state")
-        self.assertFalse([n for n in st["notes"] if n["id"] in (now_id, later_id)])  # nothing comes back
-
-    def test_08_pocket_is_never_emptied_in_bulk(self):
-        for method, path in (("GET", "/api/pocket/verify"), ("POST", "/api/pocket/empty")):
-            self.assertEqual(self.c.call(method, path, {"confirm": True})[0], 404)
+        row = [n for n in st["notes"] if n["id"] == body["id"]][0]
+        self.assertEqual(row["status"], "waiting")  # added and visible, not processed yet
+        self.c.call("POST", "/api/note/%s/delete" % body["id"])
 
     def test_09_delete_note(self):
         _, st = self.c.call("GET", "/api/state")
@@ -343,7 +316,7 @@ class AppTest(unittest.TestCase):
         status, listing = self.c.call("GET", "/api/models")
         self.assertEqual(status, 200)
         self.assertEqual([m["id"] for m in listing["llm"]], ["qwen3:4b", "qwen3:8b", "qwen3:14b"])
-        self.assertEqual([m["id"] for m in listing["speech"]], ["turbo", "large", "parakeet"])
+        self.assertEqual([m["id"] for m in listing["speech"]], ["turbo", "large", "parakeet", "medium", "small"])
         self.assertFalse(any(m["installed"] for m in listing["llm"]))
         # nothing is downloaded without an explicit confirmation
         self.assertEqual(self.c.call("POST", "/api/models/install", {"kind": "llm", "id": "qwen3:4b"})[0], 400)
@@ -390,7 +363,7 @@ class AppTest(unittest.TestCase):
         nid = notes[0]["id"]
         self.assertEqual(self.c.call("POST", "/api/note/%s/process" % nid)[0] in (202, 400), True)
         self.wait_idle()
-        waiting = {"id": "w-test", "source": "w.wav", "status": "waiting", "title": "", "date": "2026-01-01T10:00:00", "audio": str(self.pocket / "none.wav")}
+        waiting = {"id": "w-test", "source": "w.wav", "status": "waiting", "title": "", "date": "2026-01-01T10:00:00", "audio": str(Path(self.tmp.name) / "none.wav")}
         self.app.store.save(waiting)
         self.assertEqual(self.c.call("POST", "/api/note/w-test/skip")[0], 200)
         state = self.c.call("GET", "/api/state")[1]
@@ -524,28 +497,6 @@ class HardeningTest(unittest.TestCase):
         with mock.patch.object(config, "read_json", wraps=config.read_json) as reader:
             self.assertEqual(store.light()[0]["fidelity"], first)
             self.assertEqual(reader.call_count, 0)
-
-    def test_a_link_on_the_pocket_is_never_followed(self):
-        from cairn import pocket
-
-        folder = self.root / "RECORD"
-        folder.mkdir()
-        tone(folder / "real.wav", seconds=1)
-        secret = self.root / "secret.txt"
-        secret.write_text("private")
-        try:
-            os.symlink(secret, folder / "evil.mp3")
-        except (OSError, NotImplementedError):
-            self.skipTest("links are not available here")
-        self.assertEqual([p.name for p in pocket.list_recordings(folder)], ["real.wav"])
-
-    def test_copy_of_a_file_that_vanished_fails_at_once(self):
-        from cairn import pocket
-
-        started = time.time()
-        with self.assertRaises(OSError):
-            pocket.copy_verified(self.root / "gone.wav", self.root / "out" / "gone.wav")
-        self.assertLess(time.time() - started, 2)
 
     def test_html_export_escapes_the_language_attribute(self):
         from cairn import render
@@ -701,147 +652,6 @@ class LanguageTest(unittest.TestCase):
         self.assertIsNone(store.get("n2")["speech_lang"])
         with self.assertRaises(ValueError):
             queue.set_options("n2", speech_lang="de")
-
-
-class BatteryTest(unittest.TestCase):
-    def test_a_reading_runs_in_the_background_and_only_fresh_values_are_shown(self):
-        import time
-        from unittest import mock
-
-        from cairn import battery
-
-        gauge = battery.Gauge(reader=lambda: ("ok", 64))
-        with mock.patch.object(battery, "available", return_value=True):
-            self.assertTrue(gauge.poll(now=1000.0))
-            for _ in range(100):
-                if not gauge.busy:
-                    break
-                time.sleep(0.02)
-            self.assertEqual(gauge.snapshot(), {"available": True, "level": 64, "state": "ok"})
-            self.assertFalse(gauge.poll(now=1000.0 + battery.REFRESH - 1))  # not before the next due time
-            gauge.when -= battery.STALE + 1  # an old value is no longer shown
-            self.assertIsNone(gauge.snapshot()["level"])
-        slow = battery.Gauge(reader=lambda: ("none", None))
-        slow.state, slow.tried = "none", 1000.0
-        self.assertFalse(slow.poll(now=1000.0 + battery.RETRY - 1))  # nothing read: tries less often
-        self.assertTrue(slow.poll(now=1000.0 + battery.RETRY + 1))
-        absent = battery.Gauge()
-        absent.state = "missing"
-        self.assertFalse(absent.poll(now=10 ** 9))  # component not installed: never tries
-        with mock.patch.object(battery, "available", return_value=False):
-            self.assertEqual(gauge.snapshot(), {"available": False})
-
-    def test_reading_is_read_only_and_survives_failures(self):
-        import subprocess
-        from unittest import mock
-
-        from cairn import battery
-
-        def run(code, out=""):
-            return mock.patch.object(battery.subprocess, "run", return_value=subprocess.CompletedProcess([], code, out, ""))
-
-        with run(0, "87\n"):
-            self.assertEqual(battery.read(), ("ok", 87))
-        with run(3):
-            self.assertEqual(battery.read(), ("missing", None))
-        with run(1):
-            self.assertEqual(battery.read(), ("none", None))
-        with run(0, "250\n"):
-            self.assertEqual(battery.read(), ("none", None))  # not a percentage
-        with mock.patch.object(battery.subprocess, "run", side_effect=subprocess.TimeoutExpired("x", 1)):
-            self.assertEqual(battery.read(), ("none", None))
-        source = open(battery.__file__.replace("battery.py", "battery_worker.py"), encoding="utf-8").read()
-        self.assertNotIn("write_gatt_char", source)  # the worker never writes to the Pocket
-        self.assertNotIn("pair", source.lower().replace("pairs with nothing", ""))
-
-    def test_no_setting_and_an_old_settings_file_with_the_key_still_loads(self):
-        import json
-        import tempfile
-        from unittest import mock
-
-        from cairn import config
-
-        self.assertNotIn("pocketbattery", config.DEFAULT_SETTINGS)
-        folder = Path(tempfile.mkdtemp())
-        (folder / "settings.json").write_text(json.dumps({"ui": "fr", "pocketbattery": True}), encoding="utf-8")
-        with mock.patch.object(config, "home", return_value=folder):
-            self.assertEqual(config.load_settings()["ui"], "fr")
-
-
-class PocketStatusTest(unittest.TestCase):
-    def test_key_setting_is_validated_and_never_logged_on_a_wrong_length(self):
-        import tempfile
-        from unittest import mock
-
-        from cairn import config
-
-        folder = Path(tempfile.mkdtemp())
-        with mock.patch.object(config, "home", return_value=folder):
-            self.assertEqual(config.save_settings({"pocket_key": "FakeKey1234567AB"})["pocket_key"], "FakeKey1234567AB")
-            self.assertIsNone(config.save_settings({"pocket_key": ""})["pocket_key"])
-            self.assertIsNone(config.save_settings({"pocket_key": None})["pocket_key"])
-            with self.assertRaises(ValueError):
-                config.save_settings({"pocket_key": "tooshort"})
-            with self.assertRaises(ValueError):
-                config.save_settings({"pocket_key": "has a space here"})
-
-    def test_a_reading_is_only_tried_with_a_full_length_key_and_only_fresh_data_is_shown(self):
-        import time
-        from unittest import mock
-
-        from cairn import pocket_status
-
-        gauge = pocket_status.StatusGauge(reader=lambda key: ("ok", {"firmware": "1.8", "state": 0, "used_kb": 100, "total_kb": 1000}))
-        self.assertFalse(gauge.poll("short", now=1000.0))  # never tried with an invalid-length key
-        self.assertTrue(gauge.poll("FakeKey1234567AB", now=1000.0))
-        for _ in range(100):
-            if not gauge.busy:
-                break
-            time.sleep(0.02)
-        self.assertEqual(gauge.snapshot(), {"state": "ok", "data": {"firmware": "1.8", "state": 0, "used_kb": 100, "total_kb": 1000}})
-        self.assertFalse(gauge.poll("FakeKey1234567AB", now=1000.0 + pocket_status.REFRESH - 1))
-        gauge.when -= pocket_status.STALE + 1
-        self.assertIsNone(gauge.snapshot()["data"])
-        rejected = pocket_status.StatusGauge(reader=lambda key: ("rejected", None))
-        rejected.state, rejected.tried = "rejected", 1000.0
-        self.assertFalse(rejected.poll("FakeKey1234567AB", now=1000.0 + pocket_status.RETRY - 1))
-        self.assertTrue(rejected.poll("FakeKey1234567AB", now=1000.0 + pocket_status.RETRY + 1))
-        absent = pocket_status.StatusGauge()
-        absent.state = "missing"
-        self.assertFalse(absent.poll("FakeKey1234567AB", now=10 ** 9))  # component not installed: never tries
-
-    def test_read_only_parses_known_responses_and_the_worker_sends_no_write_command(self):
-        import subprocess
-        from unittest import mock
-
-        from cairn import pocket_status
-
-        def run(code, out=""):
-            return mock.patch.object(pocket_status.subprocess, "run", return_value=subprocess.CompletedProcess([], code, out, ""))
-
-        with run(0, '{"firmware": "1.8", "state": 0, "used_kb": 100, "total_kb": 1000}\n'):
-            self.assertEqual(pocket_status.read("FakeKey1234567AB"), ("ok", {"firmware": "1.8", "state": 0, "used_kb": 100, "total_kb": 1000}))
-        with run(3):
-            self.assertEqual(pocket_status.read("FakeKey1234567AB"), ("missing", None))
-        with run(2):
-            self.assertEqual(pocket_status.read("FakeKey1234567AB"), ("rejected", None))
-        with run(1):
-            self.assertEqual(pocket_status.read("FakeKey1234567AB"), ("none", None))
-        with mock.patch.object(pocket_status.subprocess, "run", side_effect=subprocess.TimeoutExpired("x", 1)):
-            self.assertEqual(pocket_status.read("FakeKey1234567AB"), ("none", None))
-        source = open(pocket_status.__file__.replace("pocket_status.py", "pocket_status_worker.py"), encoding="utf-8").read()
-        for forbidden in ("APP&T&", "WIFI"):
-            self.assertNotIn(forbidden, source)  # no clock set, no WiFi command: read-only, as promised
-
-    def test_worker_parses_the_documented_response_format(self):
-        from cairn import pocket_status_worker as w
-
-        result = {}
-        w._parse("MCU&FW&1.8", result)
-        w._parse("MCU&STE&0", result)
-        w._parse("MCU&SPA&060846&061032", result)
-        w._parse("MCU&SOMETHING&unrelated", result)  # unknown lines are ignored, not guessed at
-        self.assertEqual(result, {"firmware": "1.8", "state": 0, "used_kb": 60846, "total_kb": 61032})
 
 
 class DiarizationTest(unittest.TestCase):
@@ -1100,8 +910,8 @@ class UnitTest(unittest.TestCase):
         calls = []
         idle = {"running": False}
         app = SimpleNamespace(
-            jobs=SimpleNamespace(snapshot=lambda: idle, start_privacy=lambda: calls.append("privacy"), start_sync=lambda: calls.append("sync")),
-            pocket_state=lambda: {"new": 0}, waiting_count=lambda: 0, purge_pocket=lambda: 0, check_update=lambda: calls.append("update") or {"available": False}, update_info=None)
+            jobs=SimpleNamespace(snapshot=lambda: idle, start_privacy=lambda: calls.append("privacy")),
+            waiting_count=lambda: 0, check_update=lambda: calls.append("update") or {"available": False}, update_info=None)
         with mock.patch.object(watch.config, "load_settings", return_value={"autocheck": True}), mock.patch.object(watch.privacy, "last_report", return_value=None):
             watcher = watch.Watcher(app)
             idle["running"] = True
@@ -1116,32 +926,6 @@ class UnitTest(unittest.TestCase):
         with mock.patch.object(watch.config, "load_settings", return_value={"autocheck": False}), mock.patch.object(watch.privacy, "last_report", return_value=None):
             watch.Watcher(app).tick(now=10**9)
         self.assertEqual(calls, ["privacy"])  # update check turned off
-
-    def test_watcher_copies_new_recordings_when_the_pocket_is_connected(self):
-        from types import SimpleNamespace
-        from unittest import mock
-
-        from cairn import watch
-
-        calls = []
-        state = {"new": 2}
-        app = SimpleNamespace(
-            jobs=SimpleNamespace(snapshot=lambda: {"running": False}, start_privacy=lambda: None, start_sync=lambda: calls.append("sync")),
-            pocket_state=lambda: state, waiting_count=lambda: 0, purge_pocket=lambda: 0, check_update=lambda: {"available": False}, update_info=None)
-        fresh = {"when": "2999-01-01T00:00:00"}
-        with mock.patch.object(watch.privacy, "last_report", return_value=fresh):
-            with mock.patch.object(watch.config, "load_settings", return_value={"autoimport": True, "autocheck": False}):
-                watcher = watch.Watcher(app)
-                watcher.tick(now=10**9)
-                self.assertEqual(calls, ["sync"])
-                watcher.tick(now=10**9 + 30)
-                self.assertEqual(calls, ["sync"])  # a failing copy is not retried in a loop
-                watcher.tick(now=10**9 + 200)
-                self.assertEqual(calls, ["sync", "sync"])
-            calls.clear()
-            with mock.patch.object(watch.config, "load_settings", return_value={"autoimport": False, "autocheck": False}):
-                watch.Watcher(app).tick(now=10**9)
-            self.assertEqual(calls, [])  # turned off
 
     def test_note_writing_reports_its_progress_on_long_recordings(self):
         from unittest import mock
@@ -1229,12 +1013,12 @@ class UnitTest(unittest.TestCase):
         self.assertEqual(stat.S_IMODE(path.stat().st_mode) & 0o077, 0)
 
     def test_mp3_duration(self):
-        from cairn import pocket
+        from cairn import upload
 
         frame = bytes([0xFF, 0xFB, 0x90, 0x00]) + bytes(413)  # MPEG1 layer III, 128 kbit/s, 44.1 kHz
         with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as f:
             f.write(frame * 100)
-        seconds = pocket.estimate_duration(f.name)
+        seconds = upload.estimate_duration(f.name)
         os.unlink(f.name)
         self.assertAlmostEqual(seconds, 41700 * 8 / 128000, delta=0.2)
 
@@ -1363,12 +1147,12 @@ class PreflightAndWatchdogTest(unittest.TestCase):
         from cairn import watch
 
         calls = []
-        jobs_ns = SimpleNamespace(snapshot=lambda: {"running": False}, start_privacy=lambda: None, start_sync=lambda: None,
+        jobs_ns = SimpleNamespace(snapshot=lambda: {"running": False}, start_privacy=lambda: None,
                                   start_queue=lambda: calls.append("queue"), paused=False, llm_blocked_until=10**9 + 100)
-        app = SimpleNamespace(jobs=jobs_ns, pocket_state=lambda: {"new": 0}, waiting_count=lambda: 3, purge_pocket=lambda: 0,
+        app = SimpleNamespace(jobs=jobs_ns, waiting_count=lambda: 3,
                               check_update=lambda: {"available": False}, update_info=None)
         with mock.patch.object(watch.privacy, "last_report", return_value={"when": "2999-01-01T00:00:00"}), \
-                mock.patch.object(watch.config, "load_settings", return_value={"autoimport": True, "autocheck": False, "autoprocess": True}):
+                mock.patch.object(watch.config, "load_settings", return_value={"autocheck": False, "autoprocess": True}):
             watcher = watch.Watcher(app)
             watcher.tick(now=10**9)
             self.assertEqual(calls, [])
@@ -1787,18 +1571,6 @@ class SpeedTest(unittest.TestCase):
             worker.join(10)
         self.assertEqual(result, [("none", None)])
         self.assertLess(time.time() - began, 10)
-
-    def test_automatic_processing_starts_as_soon_as_the_copy_is_done(self):
-        from unittest import mock
-
-        from cairn import jobs
-
-        for auto, expected in ((True, 1), (False, 0)):
-            job, store = RetryAndResumeTest()._jobs()
-            with mock.patch.object(jobs.pocket, "find_pocket", return_value=None), \
-                    mock.patch.object(jobs.config, "load_settings", return_value={"autoprocess": auto}), mock.patch.object(job, "_drain") as drain:
-                job._import(False)
-            self.assertEqual(drain.call_count, expected)
 
     def test_the_model_stays_loaded_between_notes_only_with_enough_memory(self):
         from unittest import mock

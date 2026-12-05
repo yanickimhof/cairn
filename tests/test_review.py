@@ -173,59 +173,6 @@ class WatcherTest(unittest.TestCase):
                 watcher.loop()
         self.assertEqual(len(passes), 3)  # it went on after the failure
 
-    def test_a_sync_that_fails_is_not_started_again_every_minute(self):
-        from cairn import jobs, watch
-
-        calls = []
-        state = {"running": False, "errors": []}
-        app = SimpleNamespace(
-            jobs=SimpleNamespace(snapshot=lambda: state, start_sync=lambda: calls.append("sync"), paused=False, secure_wanted=False),
-            pocket_state=lambda: {"new": 1}, waiting_count=lambda: 0, purge_pocket=lambda: 0, update_info=None, check_update=lambda: {})
-        with mock.patch.object(watch.config, "load_settings", return_value={"autoimport": True, "autocheck": False}), \
-                mock.patch.object(watch.privacy, "last_report", return_value={"when": "2999-01-01T00:00:00"}):
-            watcher = watch.Watcher(app)
-            watcher.tick(now=10 ** 9)
-            self.assertEqual(calls, ["sync"])
-            state["errors"] = ["a recording cannot be copied"]
-            watcher.tick(now=10 ** 9 + 60)  # the failed run is noticed
-            watcher.tick(now=10 ** 9 + 120)
-            watcher.tick(now=10 ** 9 + 600)
-            self.assertEqual(calls, ["sync"])  # nothing for a quarter of an hour
-            state["errors"] = []
-            watcher.tick(now=10 ** 9 + 1100)
-            self.assertEqual(calls, ["sync", "sync"])
-
-
-class HostileHeaderTest(unittest.TestCase):
-    def test_whatever_a_drive_holds_it_is_not_a_crash(self):
-        from cairn import vault
-
-        with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / vault.HEADER_NAME
-            good = {"v": 1, "id": "a" * 32, "kdf": "scrypt", "n": 1024, "r": 8, "p": 1, "salt": "AAAAAAAAAAAAAAAAAAAAAA==", "check": "AAAA"}
-            for raw in ("[]", "null", '"x"', "5", "{}", json.dumps(dict(good, n=1e999)), json.dumps(dict(good, salt=5)), json.dumps(dict(good, id=None)), b"\xff\xfe".decode("latin-1")):
-                path.write_text(raw, encoding="utf-8")
-                self.assertIsNone(vault.read_header(folder), raw)
-
-    def test_the_keychain_is_not_asked_again_at_every_poll(self):
-        from cairn import vault
-
-        asked = []
-
-        class Fake:
-            @staticmethod
-            def get_password(*a):
-                asked.append(1)
-                return None
-
-        with mock.patch.dict(sys.modules, {"keyring": Fake}):
-            with vault._session_lock:
-                vault._missed.pop("v-poll", None)
-            for _ in range(10):
-                self.assertIsNone(vault.recall("v-poll"))
-        self.assertEqual(len(asked), 1)
-
-
 class RuleGuardTest(unittest.TestCase):
     def test_a_correction_that_would_rewrite_other_lines_is_not_offered_as_a_rule(self):
         from cairn import vocab
@@ -285,12 +232,10 @@ class CachesTest(AppBase):
     def test_the_settings_sent_to_the_page_never_hold_a_secret(self):
         from cairn import config
 
-        config.save_settings({"hf_token": "hf_" + "x" * 20, "pocket_key": "A" * 16})
+        config.save_settings({"hf_token": "hf_" + "x" * 20})
         shown = self.app.state(False)["settings"]
         self.assertIs(shown["hf_token"], True)
-        self.assertIs(shown["pocket_key"], True)
         self.assertNotIn("xxxx", json.dumps(self.app.state(False)))
-        self.assertEqual(config.load_settings()["pocket_key"], "A" * 16)  # the program itself still has them
 
     def test_a_name_with_two_spaces_is_found_and_new_names_are_stored_tidy(self):
         note = self.app.store.get("n")

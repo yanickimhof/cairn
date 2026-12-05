@@ -1,13 +1,12 @@
 """First steps: what Cairn needs, what is there, and what to do about what is missing.
 
-Every check is a code and a status (ok, todo or warn), never a sentence: the page words them in the person's language.
-The Pocket is advisory: audio files can be added by hand, so a missing Pocket never blocks the rest."""
+Every check is a code and a status (ok, todo or warn), never a sentence: the page words them in the person's language."""
 import os
 import shutil
 import sys
 from pathlib import Path
 
-from . import catalog, config, llm, models, pocket, system
+from . import catalog, config, llm, models, system
 
 MIN_RAM_GB = 7.5      # the light models are meant for 8 GB
 MIN_FREE_GB = 3.0     # a note needs little; a model download needs room
@@ -22,12 +21,6 @@ def _free_gb(folder):
         return shutil.disk_usage(probe).free / 1e9
     except OSError:
         return None
-
-
-def _pocket():
-    if pocket.find_pocket():
-        return "ok"
-    return "norecord" if pocket.volumes_without_record() else "absent"
 
 
 def check():
@@ -56,7 +49,6 @@ def check():
     free = _free_gb(config.load_settings().get("audio_dir") or config.home())
     if free is not None:
         add("disk", "todo" if free < MIN_FREE_GB else ("warn" if free < LOW_FREE_GB else "ok"), gb=int(free))
-    add("pocket", _pocket(), advisory=True)
     if ram:
         advised = catalog.advised_profile(ram, None, cfg.get("engine") or "mlx")["id"]
         current = catalog.current_profile(cfg.get("llm"), models.selected_speech())

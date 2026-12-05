@@ -225,7 +225,7 @@ class UploadTest(unittest.TestCase):
         note = self.app.store.get(body["id"])
         self.assertEqual((note["status"], note["origin"], note["date"][:10]), ("waiting", "file", "2026-10-12"))
         self.assertTrue(Path(note["audio"]).is_file())
-        self.assertNotIn("source", note)  # not a Pocket recording: deleting it never touches a Pocket
+        self.assertNotIn("source", note)  # a manually added file has no Pocket-origin bookkeeping
         self.assertAlmostEqual(note["duration"], 2.0, places=1)
 
     def test_the_same_file_is_not_added_twice(self):
@@ -291,14 +291,12 @@ class SetupTest(unittest.TestCase):
             speech = Path(tmp) / "whisper"
             speech.mkdir()
             env = {"CAIRN_HOME": tmp, "CAIRN_ENGINE": "mlx", "CAIRN_WHISPER_MODEL": str(speech), "CAIRN_LLM": "qwen3:4b"}
-            base = dict(available=True, models=[{"name": "qwen3:4b"}], find_ollama="/bin/ollama", ram=16.0, free=50.0, pocket=("ok", []))
+            base = dict(available=True, models=[{"name": "qwen3:4b"}], find_ollama="/bin/ollama", ram=16.0, free=50.0)
             base.update(patches)
             with mock.patch.dict(os.environ, env), mock.patch.object(setup.llm, "available", return_value=base["available"]), \
                     mock.patch.object(setup.llm, "models", return_value=base["models"]), mock.patch.object(setup.llm, "find_ollama", return_value=base["find_ollama"]), \
                     mock.patch.object(setup.system, "ram_gb", return_value=base["ram"]), mock.patch.object(setup, "_free_gb", return_value=base["free"]), \
-                    mock.patch.object(setup.shutil, "which", return_value="/bin/ffmpeg"), \
-                    mock.patch.object(setup.pocket, "find_pocket", return_value=("x" if base["pocket"][0] == "ok" else None)), \
-                    mock.patch.object(setup.pocket, "volumes_without_record", return_value=base["pocket"][1]):
+                    mock.patch.object(setup.shutil, "which", return_value="/bin/ffmpeg"):
                 if patches.get("no_speech"):
                     speech.rmdir()
                 return {c["id"]: c for c in setup.check()["checks"]}, setup.check()["ready"]
@@ -316,12 +314,6 @@ class SetupTest(unittest.TestCase):
         self.assertEqual((checks["llm"]["status"], ready), ("todo", False))
         checks, ready = self.run_check(no_speech=True)
         self.assertEqual((checks["speech"]["status"], ready), ("todo", False))
-
-    def test_the_pocket_never_blocks(self):
-        checks, ready = self.run_check(pocket=("absent", []))
-        self.assertEqual((checks["pocket"]["status"], ready), ("absent", True))  # audio files can be added by hand
-        checks, _ = self.run_check(pocket=("absent", ["Pocket"]))
-        self.assertEqual(checks["pocket"]["status"], "norecord")  # seen, but USB Mode is not on
 
     def test_small_machines_are_warned_not_stopped(self):
         checks, ready = self.run_check(ram=6.0, free=5.0)

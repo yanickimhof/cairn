@@ -37,19 +37,15 @@
       rediarizeConfirm: "Réidentifier les interlocuteurs ? Les noms déjà donnés seront perdus.", rediarizeGoing: "Identification des interlocuteurs relancée", rediarizeMissing: "Modèle de diarisation non installé",
       participants: "Interlocuteurs détectés", participantsHint: "Touchez le crayon pour nommer un interlocuteur",
       spkPlaceholder: "Nom de l’interlocuteur", spkSaved: "Nom enregistré", spkNone: "Aucun interlocuteur identifié dans cette transcription.", spkUseRediarize: "Utilisez Rediariser pour les ajouter.",
-      tagline: "Votre Pocket. Votre ordinateur. Vos données.", mUse: "Utiliser", mRemove: "Supprimer ce modèle", mRemoveConfirm: "Supprimer {name} de cet ordinateur ? Vous pourrez le télécharger à nouveau.", mInUse: "Utilisé", mInstall: "Installer", mTier: { light: "Léger", standard: "Standard", high: "Élevé" },
+      tagline: "Votre Pocket. Votre ordinateur. Vos données.", mUse: "Utiliser", mRemove: "Supprimer ce modèle", mRemoveConfirm: "Supprimer {name} de cet ordinateur ? Vous pourrez le télécharger à nouveau.", mInUse: "Utilisé", mInstall: "Installer", mTier: { light: "Léger", standard: "Standard", high: "Élevé" }, mQuality: { high: "Qualité élevée", good: "Bonne qualité", fair: "Qualité correcte", unknown: "Qualité non mesurée" }, mWerNote: "Taux d’erreur mesuré en français : {wer} %",
       mRam: "{n} Go de mémoire conseillés", mConfirm: "Télécharger {name} ({size}) ? Une connexion internet est utilisée pour ce seul téléchargement.",
       mDownloading: "Téléchargement {pct} %", mFailed: "Échec du téléchargement : ", mDone: "Modèle installé", mDown: "Moteur local arrêté", mBusy: "Un traitement est en cours",
       settings: "Réglages", langHint: "Langue de la note", speechHint: "Langue de l’enregistrement (transcription). Auto : détectée au début du fichier. Appuyez, puis Refaire pour retranscrire", speechAuto: "Auto", mixedHint: "Deux langues repérées : la transcription suit une seule langue, les passages dans l’autre peuvent être imprécis. Choisissez la langue de l’enregistrement, puis Refaire", levelHint: "Niveau de détail",
       short: "Court", mid: "Normal", full: "Complet",
       shortHint: "Court : TL;DR et actions", midHint: "Normal : + contexte et points clés", fullHint: "Complet : + détail par sujet", 
       cancel: "Annuler", confirmLabel: "Confirmer",
-      connected: "Pocket connecté", disconnected: "Pocket non détecté", local: "Local", localHint: "Tout reste sur cet ordinateur",
+      local: "Local", localHint: "Tout reste sur cet ordinateur",
       folder: "Dossier des audios", folderHint: "Dossier de sauvegarde des audios", folderChange: "Changer", folderSaved: "Dossier enregistré", folderType: "Chemin du dossier",
-      pocketKey: "Clé de session Pocket", pocketKeyHint: "Optionnel. Avec votre propre clé, Cairn lit aussi le firmware, l’état et le stockage du Pocket, en lecture uniquement.",
-      pocketKeyNone: "Non configurée", pocketKeyOn: "Configurée", pocketKeyRejected: "Clé refusée par le Pocket", pocketKeyType: "16 caractères",
-      pocketKeySaved: "Clé enregistrée", pocketKeyCleared: "Clé supprimée", pocketKeyInvalid: "La clé doit comporter exactement 16 caractères",
-      pocketIdle: "Inactif",
       people: "Interlocuteurs", peopleHint: "Renommer, fusionner et revoir les personnes de toutes les notes", pplNone: "Aucun interlocuteur nommé pour le moment.", pplNotes: "{n} note(s)", pplMin: "{n} min",
       pplRename: "Renommer partout", pplMerge: "Ce nom existe déjà : les deux personnes seront fusionnées", pplSaved: "{n} note(s) mises à jour", pplUnnamed: "{n} note(s) avec des interlocuteurs sans nom",
       pplForget: "Effacer l’empreinte vocale de cette personne", pplForgetAll: "Effacer toutes les empreintes vocales", pplForgotten: "Empreintes vocales effacées", pplVoice: "Voix mémorisée",
@@ -61,26 +57,13 @@
       segSaved: "Passage corrigé", segRule: "Règle ajoutée : {r}", segNoRule: "Pour apprendre une correction, modifiez un mot existant",
       vcTitle: "Mots à vérifier", vcOpen: "Mots à vérifier", vcNone: "Rien à vérifier pour le moment.", vcVariants: "Écrit de plusieurs façons dans {n} note(s)", vcDoubtful: "Le moteur n’était pas sûr de ce mot",
       vcRight: "Bonne orthographe", vcOpenNote: "Ouvrir la note à ce moment", vcMore: "Plus de contexte", vcLess: "Moins de contexte", vcContext: "Seulement près de ces mots", vcApply: "Enregistrer et mettre à jour les notes", vcIgnore: "Ignorer ce mot", vcApplied: "Ajouté au vocabulaire",
-      vault: "Sécuriser mon Pocket", vaultTipRisk: "Des enregistrements du Pocket sont lisibles par n’importe qui. Ouvrez pour les sécuriser.", vaultTipOk: "Pocket sécurisé : ses enregistrements sont chiffrés. Un nouvel enregistrement l’est à la prochaine connexion.",
-      vaultTipLocked: "Pocket verrouillé : saisir le mot de passe.", vaultTipOff: "Branchez le Pocket pour le sécuriser.", vaultTipWork: "Sécurisation en cours",
-      vaultIntro: "Chiffre les enregistrements du Pocket avec un mot de passe : sur un autre ordinateur, personne ne peut les lire. Sur celui-ci, le déchiffrement reste automatique.",
-      vaultWarn: "Si vous perdez ce mot de passe, les enregistrements restés sur le Pocket sont perdus. Ceux déjà copiés dans Cairn ne sont pas concernés.",
-      vaultLimit: "Un enregistrement fait depuis la dernière connexion reste lisible sur le Pocket jusqu’à sa prochaine connexion à Cairn.",
-      vaultPass: "Mot de passe, 10 caractères ou plus", vaultPass2: "Confirmer le mot de passe", vaultPassAsk: "Mot de passe du Pocket",
-      vaultTrust: "Faire confiance à cet ordinateur", vaultTrustHint: "Le mot de passe n’est plus demandé ici : la clé est gardée dans le trousseau du système.",
-      vaultAuto: "Sécuriser à chaque connexion du Pocket", vaultAutoHint: "Les nouveaux enregistrements sont copiés puis chiffrés dès que le Pocket est branché.",
-      vaultCreate: "Sécuriser le Pocket", vaultUnlock: "Déverrouiller", vaultNow: "Sécuriser maintenant", vaultForget: "Oublier le mot de passe sur cet ordinateur",
-      vaultPartial: "{n} enregistrement(s) pas encore protégé(s).", vaultSecured: "{n} enregistrement(s) protégé(s) sur le Pocket.", vaultLockedText: "Ce Pocket est protégé par un mot de passe ({n} enregistrements verrouillés).",
-      vaultOffText: "Branchez le Pocket pour le sécuriser ou le déverrouiller.", vaultShort: "10 caractères minimum", vaultMismatch: "Les deux mots de passe diffèrent", vaultWrong: "Mot de passe incorrect",
-      vaultStarted: "Sécurisation lancée", vaultUnlocked: "Pocket déverrouillé", vaultNoKeychain: "Le trousseau n’est pas disponible : la clé n’est gardée que jusqu’à la fermeture de Cairn.", vaultForgetAsk: "Oublier le mot de passe sur cet ordinateur ? Il sera redemandé à la prochaine connexion.", pplForgetAllAsk: "Effacer toutes les empreintes vocales ? Les voix ne seront plus reconnues.", vaultForgotten: "Mot de passe oublié sur cet ordinateur", vaultMissing: "Le chiffrement n’est pas installé.",
-      vaultSetting: "Sécuriser le Pocket à la connexion", vaultSettingHint: "Chiffre les enregistrements du Pocket dès qu’il est branché, une fois le coffre créé avec le bouton de l’en-tête.",
       exportLabel: "Exporter", exportHint: "Copier ou exporter la fiche", copyRich: "Copier", copyRichHint: "Copier, prêt à coller dans un courriel",
       copiedRich: "Copié", expMdHint: "Markdown", expHtmlHint: "HTML", exported: "Exporté en ",
-      setupTitle: "Premiers pas", setupSub: "Cairn vérifie que tout est prêt.", setupDone: "Terminer", setupCheck: "Vérifier l’installation", setupReady: "Tout est prêt. Branchez la Pocket ou ajoutez des fichiers audio avec l’icône en haut.", setupNotReady: "Il reste à régler :",
-      cSpeech: "Transcription", cOllama: "Serveur de modèles", cLlm: "Modèle de notes", cFfmpeg: "Lecture audio (ffmpeg)", cMemory: "Mémoire", cDisk: "Espace disque", cPocket: "Pocket", cProfile: "Modèles", pProfile: "Conseillé pour cet ordinateur : {a}. En place : {c}. Réglages, Modèles pour changer.", pTier: { light: "Léger", standard: "Standard", high: "Élevé", custom: "Personnalisé" },
+      setupTitle: "Premiers pas", setupSub: "Cairn vérifie que tout est prêt.", setupDone: "Terminer", setupCheck: "Vérifier l’installation", setupReady: "Tout est prêt. Ajoutez des fichiers audio avec l’icône en haut.", setupNotReady: "Il reste à régler :",
+      cSpeech: "Transcription", cOllama: "Serveur de modèles", cLlm: "Modèle de notes", cFfmpeg: "Lecture audio (ffmpeg)", cMemory: "Mémoire", cDisk: "Espace disque", cProfile: "Modèles", pProfile: "Conseillé pour cet ordinateur : {a}. En place : {c}. Réglages, Modèles pour changer.", pTier: { light: "Léger", standard: "Standard", high: "Élevé", custom: "Personnalisé" },
       hSpeech: "Le modèle de transcription n’est pas installé.", hOllama: "Le serveur de modèles (Ollama) ne répond pas : relancez Cairn ou réinstallez-le.", hLlm: "Le modèle de notes n’est pas installé.", hFfmpeg: "ffmpeg est introuvable : réinstallez Cairn.",
       hMemory: "{n} Go de mémoire : Cairn fonctionne, mais les modèles légers sont conseillés.", hDisk: "Il reste {n} Go : libérez de la place avant de télécharger des modèles.",
-      pOk: "Pocket connectée", pAbsent: "Pas de Pocket ? Ajoutez des fichiers audio. Sinon : câble USB-C de données, USB Mode (Web Sync) activé, et synchronisation automatique de l’application désactivée.", pNoRecord: "La Pocket est vue, mais sans enregistrements : activez USB Mode (Web Sync) puis rebranchez-la.", cOk: "Prêt",
+      cOk: "Prêt",
       noKey: "Ouvrez Cairn depuis son lanceur (Cairn.app) : cette page n’a pas sa clé de session.",
       keyTitle: "Fichier-clé", keyHint: "Un fichier à garder hors de ce Mac (clé USB) s’ajoute au mot de passe. Le mot de passe seul n’ouvre plus Cairn. La phrase de récupération reste la voie de secours, et désactive le fichier-clé.", keyOn: "Activer", keyOff: "Désactiver", keyPath: "Chemin du fichier à créer (hors du dossier Cairn)", keyAsk: "Chemin du fichier-clé", keyMissing: "Fichier-clé introuvable : branchez la clé USB ou indiquez son chemin.", keyInvalid: "Ce fichier n’est pas un fichier-clé Cairn.", keyExists: "Ce fichier existe déjà : choisissez un nouveau nom.", keyInside: "Le fichier doit être hors du dossier Cairn.", keyBadPath: "Chemin invalide : dossier existant et chemin complet requis.", keyState: "Actif", keyStateOff: "Inactif", keyBioWarn: "Touch ID est désactivé tant que le fichier-clé est actif : il ouvrirait Cairn sans le fichier.", lockTitle: "Cairn est verrouillé", lockPw: "Mot de passe", lockGo: "Déverrouiller", lockBio: "Déverrouiller avec Touch ID", lockWrong: "Mot de passe incorrect", lockNow: "Verrouiller", lockBusy: "Chiffrement en cours",
       lockSection: "Verrou", lockHint: "Chiffre vos notes, réglages et enregistrements sur ce Mac. Le mot de passe est demandé à l’ouverture et après un temps d’inactivité.",
@@ -90,21 +73,20 @@
       lockOff: "Désactiver le verrou", lockOffText: "Les données seront déchiffrées. Mot de passe :", lockForgot: "Mot de passe oublié ?", lockPhraseIn: "Phrase de récupération", lockRecover: "Récupérer", lockBadPhrase: "Phrase incorrecte", lockSaved: "Enregistré", lockCancel: "Annuler",
       lockBusyNow: "Un traitement est en cours : réessayez quand il sera terminé.",
       lockNewPhrase: "Nouvelle phrase de récupération", lockNewPhraseText: "L’ancienne phrase ne fonctionnera plus. Mot de passe :", lockBioNoPackage: "Touch ID indisponible : le composant macOS manque dans l’environnement de Cairn (mettez Cairn à jour).", lockBioNoSensor: "Touch ID indisponible : aucun capteur ou aucune empreinte enregistrée.",
-      menubarLabel: "Barre de menus", grpAuto: "Automatique", grpPrivacy: "Confidentialité", grpContent: "Contenu", grpAdvanced: "Avancé", lblImport: "Import", lblProcess: "Traitement", lblTags: "Tags", lblUpdates: "Mises à jour", lblMenubar: "Barre de menus", lblVault: "Coffre", lblLock: "Verrou", lblVocab: "Vocabulaire", lblTpl: "Modèles", lblPeople: "Personnes", lblFolder: "Dossier", lblSpeakers: "Interlocuteurs", lblVoices: "Voix", lblToken: "Jeton", lblKey: "Clé Pocket", lblModels: "Moteurs", lockOffLabel: "Désactiver le verrou", keepLabel: "Confidentialité", lblKeep: "Effacer audio", keepHint: "Activé, l’audio est effacé de ce Mac dès que la transcription et le résumé sont enregistrés. L’enregistrement reste sur le Pocket. Plus d’écoute ni de nouvelle identification des voix sur ces notes.", mcpLabel: "Accès MCP (lecture seule)", lblMcp: "MCP", mcpHint: "Permet à un assistant installé sur ce Mac (Claude Desktop, Claude Code) de chercher et lire vos notes, sans jamais les modifier. Désactivé par défaut. Cairn doit être ouvert et déverrouillé. Commande à indiquer à l’assistant : cairn mcp. Le contenu lu est transmis à cet assistant : si c’est un service en ligne, vos notes lui sont envoyées.", loginLabel: "Lancer à l’ouverture de session", lblLogin: "Ouverture", loginHint: "Cairn démarre à l’ouverture de session et reste actif en arrière-plan. Désactivé, il ne démarre que lorsque vous ouvrez Cairn.app. Le changement s’applique dès la prochaine ouverture de session.", menubarHint: "Une petite icône dans la barre de menus du Mac montre ce que fait Cairn (traitement, file d’attente, Pocket) et prévient quand des notes sont prêtes. Aucun texte de note n’y apparaît.",
+      menubarLabel: "Barre de menus", grpAuto: "Automatique", grpPrivacy: "Confidentialité", grpContent: "Contenu", grpAdvanced: "Avancé", lblImport: "Import", lblProcess: "Traitement", lblTags: "Tags", lblUpdates: "Mises à jour", lblMenubar: "Barre de menus", lblLock: "Verrou", lblVocab: "Vocabulaire", lblTpl: "Modèles", lblPeople: "Personnes", lblFolder: "Dossier", lblSpeakers: "Interlocuteurs", lblVoices: "Voix", lblToken: "Jeton", lblModels: "Moteurs", lockOffLabel: "Désactiver le verrou", keepLabel: "Confidentialité", lblKeep: "Effacer audio", keepHint: "Activé, l’audio est effacé de ce Mac dès que la transcription et le résumé sont enregistrés. Plus d’écoute ni de nouvelle identification des voix sur ces notes.", mcpLabel: "Accès MCP (lecture seule)", lblMcp: "MCP", mcpHint: "Permet à un assistant installé sur ce Mac (Claude Desktop, Claude Code) de chercher et lire vos notes, sans jamais les modifier. Désactivé par défaut. Cairn doit être ouvert et déverrouillé. Commande à indiquer à l’assistant : cairn mcp. Le contenu lu est transmis à cet assistant : si c’est un service en ligne, vos notes lui sont envoyées.", loginLabel: "Lancer à l’ouverture de session", lblLogin: "Ouverture", loginHint: "Cairn démarre à l’ouverture de session et reste actif en arrière-plan. Désactivé, il ne démarre que lorsque vous ouvrez Cairn.app. Le changement s’applique dès la prochaine ouverture de session.", menubarHint: "Une petite icône dans la barre de menus du Mac montre ce que fait Cairn (traitement, file d’attente) et prévient quand des notes sont prêtes. Aucun texte de note n’y apparaît.",
       addFiles: "Ajouter des fichiers audio", dropHere: "Déposez vos fichiers audio", uploading: "Envoi de {name}", filesAdded: "{n} fichier(s) ajouté(s)", filesDup: "{n} déjà présent(s)", fileBad: "Fichier refusé : ce n’est pas un enregistrement audio pris en charge",
-      importLabel: "Importer et transcrire", importHint: "Importer et traiter les enregistrements", count: "Enregistrements sur le Pocket",
-      batTip: "Batterie du Pocket : {n} %", batCharging: " · en charge (branché)",
+      importLabel: "Importer et transcrire", importHint: "Importer et traiter les enregistrements",
       eyeShow: "Afficher la liste", eyeHide: "Masquer la liste", hiddenNote: "Mode sécurisé",
       rowHint: "Ouvrir", actionsHint: "Afficher les actions", durHint: "Durée", dateDur: "Date · durée · langue", scoreNoteHint: "Fidélité de la note : part des chiffres et des noms de la note retrouvés dans le transcript", scoreNaLang: "Fidélité non mesurable : la note n’est pas dans la langue de l’enregistrement et contient peu de chiffres et de noms. Refaites la note dans la langue de l’enregistrement pour la mesurer", scoreNaFew: "Fidélité non mesurable : la note contient trop peu de chiffres, de noms ou de termes à vérifier", scoreTermsHint: "Fidélité de la note : elle contient peu de chiffres et de noms, la mesure porte sur ses termes clés retrouvés dans le transcript", scoreRawHint: "Confiance de la transcription brute : estimation du moteur vocal, volontairement prudente sur la parole spontanée", rawLegend: "Confiance de la transcription brute",
       rename: "Renommer", saveName: "Enregistrer", viewText: "Voir le transcript", copyText: "Copier le transcript", closeLbl: "Fermer", noText: "Pas de transcript.", textLegend: "Les passages surlignés sont à vérifier.", redo: "Refaire", redoHint: "Refaire la note au niveau choisi. L’audio n’est retranscrit que si le modèle vocal a changé.",
       passages: " à vérifier", tplHint: "Type de note", tpl: { meeting: "Réunion", call: "Appel", presentation: "Présentation", idea: "Idée", other: "Note" },
       deleteLocal: "Supprimer de cet ordinateur", deleteHint: "Supprimer l’enregistrement",
-      deleteConfirm: "Supprimer l’audio, le transcript et le résumé, sur le Pocket et sur cet ordinateur ? Irréversible.", deleteConfirmOff: "Supprimer l’audio, le transcript et le résumé sur cet ordinateur ? Le Pocket n’est pas branché : son fichier sera effacé au prochain branchement. Irréversible.", deletedLater: "Supprimé · fichier du Pocket effacé au prochain branchement",
+      deleteConfirm: "Supprimer l’audio, le transcript et le résumé sur cet ordinateur ? Irréversible.",
       copied: "Copié", redoing: "Note refaite : ", renamed: "Nom enregistré", deleted: "Supprimé", 
       ready: "Prêt", waiting: "En attente", failed: "Échec : relancer le résumé", done: "Terminé", modelDown: "Moteur local arrêté : relancez Cairn",
-      privAuto: "Contrôle automatique", privOk: "aucune connexion vers l’extérieur", privBad: "connexions détectées, voir docs/PRIVACY.md", privNone: "en attente", autoCheck: "Vérifier les mises à jour", autoHint: "Une requête à GitHub par jour", autoProcess: "Traiter automatiquement", autoProcessHint: "Transcrit et résume les enregistrements en attente sans attendre votre clic. Stop met en pause.", autoImport: "Importer au branchement", autoImportHint: "Copie les nouveaux enregistrements dès que le Pocket est branché, sans les traiter", queueTip: "{n} en attente de traitement",
+      privAuto: "Contrôle automatique", privOk: "aucune connexion vers l’extérieur", privBad: "connexions détectées, voir docs/PRIVACY.md", privNone: "en attente", autoCheck: "Vérifier les mises à jour", autoHint: "Une requête à GitHub par jour", autoProcess: "Traiter automatiquement", autoProcessHint: "Transcrit et résume les enregistrements en attente sans attendre votre clic. Stop met en pause.", queueTip: "{n} en attente de traitement",
       processNow: "Traiter maintenant", skipIt: "Ignorer", skipped: "Ignoré", putBack: "Remettre dans la file", stopJob: "Arrêter",
-      steps: { copying: "Copie depuis le Pocket", securing: "Chiffrement du Pocket", indexing: "Indexation pour la recherche", transcribing: "Transcription", diarizing: "Identification des interlocuteurs", summarizing: "Rédaction de la note", sealing: "Chiffrement des données", opening: "Déchiffrement des données", privacy: "Vérification de la confidentialité" },
+      steps: { indexing: "Indexation pour la recherche", transcribing: "Transcription", diarizing: "Identification des interlocuteurs", summarizing: "Rédaction de la note", sealing: "Chiffrement des données", opening: "Déchiffrement des données", privacy: "Vérification de la confidentialité" },
       none: "Aucun enregistrement.", tldr: "En bref", actions: "Actions", points: "Points clés", noSpeech: "Aucune parole détectée.",
       months: ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."], error: "Erreur : "
     },
@@ -134,19 +116,15 @@
       rediarizeConfirm: "Identify speakers again? Any names already given will be lost.", rediarizeGoing: "Speaker identification started again", rediarizeMissing: "Diarization model not installed",
       participants: "Speakers detected", participantsHint: "Tap the pencil to name a speaker",
       spkPlaceholder: "Speaker's name", spkSaved: "Name saved", spkNone: "No speaker identified in this transcript.", spkUseRediarize: "Use Rediarize to add them.",
-      tagline: "Your Pocket. Your computer. Your data.", mUse: "Use", mRemove: "Remove this model", mRemoveConfirm: "Remove {name} from this computer? You can download it again later.", mInUse: "In use", mInstall: "Install", mTier: { light: "Light", standard: "Standard", high: "High" },
+      tagline: "Your Pocket. Your computer. Your data.", mUse: "Use", mRemove: "Remove this model", mRemoveConfirm: "Remove {name} from this computer? You can download it again later.", mInUse: "In use", mInstall: "Install", mTier: { light: "Light", standard: "Standard", high: "High" }, mQuality: { high: "High quality", good: "Good quality", fair: "Fair quality", unknown: "Quality not measured" }, mWerNote: "Measured French word-error rate: {wer}%",
       mRam: "{n} GB of memory advised", mConfirm: "Download {name} ({size})? An internet connection is used for this download only.",
       mDownloading: "Downloading {pct}%", mFailed: "Download failed: ", mDone: "Model installed", mDown: "Local engine stopped", mBusy: "A job is running",
       settings: "Settings", langHint: "Note language", speechHint: "Language of the recording (transcription). Auto: detected at the start of the file. Tap, then Redo to transcribe again", speechAuto: "Auto", mixedHint: "Two languages detected: the transcription follows one language, passages in the other may be inaccurate. Choose the language of the recording, then Redo", levelHint: "Level of detail",
       short: "Short", mid: "Standard", full: "Detailed",
       shortHint: "Short: TL;DR and actions", midHint: "Standard: + context, key points", fullHint: "Detailed: + detail per topic", 
       cancel: "Cancel", confirmLabel: "Confirm",
-      connected: "Pocket connected", disconnected: "Pocket not detected", local: "Local", localHint: "Everything stays on this computer",
+      local: "Local", localHint: "Everything stays on this computer",
       folder: "Audio folder", folderHint: "Audio backup folder", folderChange: "Change", folderSaved: "Folder saved", folderType: "Folder path",
-      pocketKey: "Pocket session key", pocketKeyHint: "Optional. With your own key, Cairn also reads the Pocket's firmware, state and storage, read only.",
-      pocketKeyNone: "Not configured", pocketKeyOn: "Configured", pocketKeyRejected: "Key rejected by the Pocket", pocketKeyType: "16 characters",
-      pocketKeySaved: "Key saved", pocketKeyCleared: "Key removed", pocketKeyInvalid: "The key must be exactly 16 characters",
-      pocketIdle: "Idle",
       people: "People", peopleHint: "Rename, merge and review the people of every note", pplNone: "No named speaker yet.", pplNotes: "{n} note(s)", pplMin: "{n} min",
       pplRename: "Rename everywhere", pplMerge: "This name exists: the two people will be merged", pplSaved: "{n} note(s) updated", pplUnnamed: "{n} note(s) with unnamed speakers",
       pplForget: "Erase this person's voiceprint", pplForgetAll: "Erase all voiceprints", pplForgotten: "Voiceprints erased", pplVoice: "Voice remembered",
@@ -158,26 +136,13 @@
       segSaved: "Passage corrected", segRule: "Rule added: {r}", segNoRule: "To teach a correction, change an existing word",
       vcTitle: "Words to check", vcOpen: "Words to check", vcNone: "Nothing to check for now.", vcVariants: "Written several ways in {n} note(s)", vcDoubtful: "The engine was not sure of this word",
       vcRight: "Correct spelling", vcOpenNote: "Open the note at this moment", vcMore: "More context", vcLess: "Less context", vcContext: "Only near these words", vcApply: "Save and update the notes", vcIgnore: "Ignore this word", vcApplied: "Added to the vocabulary",
-      vault: "Secure my Pocket", vaultTipRisk: "Some recordings on the Pocket can be read by anyone. Open to secure them.", vaultTipOk: "Pocket secured: its recordings are encrypted. A new recording is, at the next connection.",
-      vaultTipLocked: "Pocket locked: enter the password.", vaultTipOff: "Connect the Pocket to secure it.", vaultTipWork: "Securing in progress",
-      vaultIntro: "Encrypts the recordings on the Pocket with a password: on another computer, nobody can read them. On this one, decryption stays automatic.",
-      vaultWarn: "If you lose this password, the recordings left on the Pocket are lost. Those already copied into Cairn are not affected.",
-      vaultLimit: "A recording made since the last connection stays readable on the Pocket until it next connects to Cairn.",
-      vaultPass: "Password, 10 characters or more", vaultPass2: "Confirm the password", vaultPassAsk: "Pocket password",
-      vaultTrust: "Trust this computer", vaultTrustHint: "The password is no longer asked here: the key is kept in the system keychain.",
-      vaultAuto: "Secure each time the Pocket is connected", vaultAutoHint: "New recordings are copied, then encrypted, as soon as the Pocket is plugged in.",
-      vaultCreate: "Secure the Pocket", vaultUnlock: "Unlock", vaultNow: "Secure now", vaultForget: "Forget the password on this computer",
-      vaultPartial: "{n} recording(s) not protected yet.", vaultSecured: "{n} recording(s) protected on the Pocket.", vaultLockedText: "This Pocket is protected by a password ({n} recordings locked).",
-      vaultOffText: "Connect the Pocket to secure or unlock it.", vaultShort: "10 characters minimum", vaultMismatch: "The two passwords differ", vaultWrong: "Wrong password",
-      vaultStarted: "Securing started", vaultUnlocked: "Pocket unlocked", vaultNoKeychain: "The keychain is not available: the key is kept only until Cairn closes.", vaultForgetAsk: "Forget the password on this computer? It will be asked again at the next connection.", pplForgetAllAsk: "Erase all voiceprints? Voices will no longer be recognised.", vaultForgotten: "Password forgotten on this computer", vaultMissing: "Encryption is not installed.",
-      vaultSetting: "Secure the Pocket on connection", vaultSettingHint: "Encrypts the recordings on the Pocket as soon as it is plugged in, once the vault was created with the button in the header.",
       exportLabel: "Export", exportHint: "Copy or export the note", copyRich: "Copy", copyRichHint: "Copy, ready to paste in an email",
       copiedRich: "Copied", expMdHint: "Markdown", expHtmlHint: "HTML", exported: "Exported as ",
-      setupTitle: "First steps", setupSub: "Cairn checks that everything is ready.", setupDone: "Done", setupCheck: "Check the installation", setupReady: "All set. Plug in the Pocket or add audio files with the icon at the top.", setupNotReady: "Still to fix:",
-      cSpeech: "Transcription", cOllama: "Model server", cLlm: "Notes model", cFfmpeg: "Audio reading (ffmpeg)", cMemory: "Memory", cDisk: "Disk space", cPocket: "Pocket", cProfile: "Models", pProfile: "Advised for this computer: {a}. In use: {c}. Settings, Models to change.", pTier: { light: "Light", standard: "Standard", high: "High", custom: "Custom" },
+      setupTitle: "First steps", setupSub: "Cairn checks that everything is ready.", setupDone: "Done", setupCheck: "Check the installation", setupReady: "All set. Add audio files with the icon at the top.", setupNotReady: "Still to fix:",
+      cSpeech: "Transcription", cOllama: "Model server", cLlm: "Notes model", cFfmpeg: "Audio reading (ffmpeg)", cMemory: "Memory", cDisk: "Disk space", cProfile: "Models", pProfile: "Advised for this computer: {a}. In use: {c}. Settings, Models to change.", pTier: { light: "Light", standard: "Standard", high: "High", custom: "Custom" },
       hSpeech: "The transcription model is not installed.", hOllama: "The model server (Ollama) does not answer: restart Cairn or reinstall it.", hLlm: "The notes model is not installed.", hFfmpeg: "ffmpeg is missing: reinstall Cairn.",
       hMemory: "{n} GB of memory: Cairn works, but the light models are advised.", hDisk: "{n} GB left: free some space before downloading models.",
-      pOk: "Pocket connected", pAbsent: "No Pocket? Add audio files. Otherwise: USB-C data cable, USB Mode (Web Sync) on, and the app's automatic sync off.", pNoRecord: "The Pocket is seen but shows no recordings: turn USB Mode (Web Sync) on, then plug it in again.", cOk: "Ready",
+      cOk: "Ready",
       noKey: "Open Cairn from its launcher (Cairn.app): this page does not have its session key.",
       keyTitle: "Key file", keyHint: "A file kept away from this Mac (USB stick) is required on top of the password. The password alone no longer opens Cairn. The recovery phrase stays the way back, and turns the key file off.", keyOn: "Turn on", keyOff: "Turn off", keyPath: "Path of the file to create (outside the Cairn folder)", keyAsk: "Key file path", keyMissing: "Key file not found: plug in the USB stick or give its path.", keyInvalid: "That file is not a Cairn key file.", keyExists: "That file already exists: pick a new name.", keyInside: "The file must be outside the Cairn folder.", keyBadPath: "Invalid path: the folder must exist and the path must be complete.", keyState: "On", keyStateOff: "Off", keyBioWarn: "Touch ID is off while the key file is on: it would open Cairn without the file.", lockTitle: "Cairn is locked", lockPw: "Password", lockGo: "Unlock", lockBio: "Unlock with Touch ID", lockWrong: "Wrong password", lockNow: "Lock", lockBusy: "Encrypting",
       lockSection: "Lock", lockHint: "Encrypts your notes, settings and recordings on this Mac. The password is asked when Cairn opens and after a time of inactivity.",
@@ -187,21 +152,20 @@
       lockOff: "Turn the lock off", lockOffText: "The data will be decrypted. Password:", lockForgot: "Forgot the password?", lockPhraseIn: "Recovery phrase", lockRecover: "Recover", lockBadPhrase: "Wrong phrase", lockSaved: "Saved", lockCancel: "Cancel",
       lockBusyNow: "A job is running: try again when it has finished.",
       lockNewPhrase: "New recovery phrase", lockNewPhraseText: "The old phrase will stop working. Password:", lockBioNoPackage: "Touch ID unavailable: the macOS component is missing from Cairn's environment (update Cairn).", lockBioNoSensor: "Touch ID unavailable: no sensor, or no fingerprint enrolled.",
-      menubarLabel: "Menu bar", grpAuto: "Automatic", grpPrivacy: "Privacy", grpContent: "Content", grpAdvanced: "Advanced", lblImport: "Import", lblProcess: "Processing", lblTags: "Tags", lblUpdates: "Updates", lblMenubar: "Menu bar", lblVault: "Vault", lblLock: "Lock", lblVocab: "Vocabulary", lblTpl: "Templates", lblPeople: "People", lblFolder: "Folder", lblSpeakers: "Speakers", lblVoices: "Voices", lblToken: "Token", lblKey: "Pocket key", lblModels: "Models", lockOffLabel: "Turn off the lock", keepLabel: "Privacy mode", lblKeep: "Erase audio", keepHint: "On, the audio is erased from this Mac as soon as the transcript and summary are saved. The recording stays on the Pocket. No more playback or speaker re-identification on those notes.", mcpLabel: "MCP access (read only)", lblMcp: "MCP", mcpHint: "Lets an assistant installed on this Mac (Claude Desktop, Claude Code) search and read your notes, never change them. Off by default. Cairn must be open and unlocked. Command to give the assistant: cairn mcp. What it reads is passed to that assistant: if it is an online service, your notes are sent to it.", loginLabel: "Start at login", lblLogin: "Login", loginHint: "Cairn starts when you log in and stays in the background. Off, it only starts when you open Cairn.app. The change applies from your next login.", menubarHint: "A small icon in the Mac menu bar shows what Cairn is doing (processing, queue, Pocket) and tells you when notes are ready. No text of a note appears there.",
+      menubarLabel: "Menu bar", grpAuto: "Automatic", grpPrivacy: "Privacy", grpContent: "Content", grpAdvanced: "Advanced", lblImport: "Import", lblProcess: "Processing", lblTags: "Tags", lblUpdates: "Updates", lblMenubar: "Menu bar", lblLock: "Lock", lblVocab: "Vocabulary", lblTpl: "Templates", lblPeople: "People", lblFolder: "Folder", lblSpeakers: "Speakers", lblVoices: "Voices", lblToken: "Token", lblModels: "Models", lockOffLabel: "Turn off the lock", keepLabel: "Privacy mode", lblKeep: "Erase audio", keepHint: "On, the audio is erased from this Mac as soon as the transcript and summary are saved. No more playback or speaker re-identification on those notes.", mcpLabel: "MCP access (read only)", lblMcp: "MCP", mcpHint: "Lets an assistant installed on this Mac (Claude Desktop, Claude Code) search and read your notes, never change them. Off by default. Cairn must be open and unlocked. Command to give the assistant: cairn mcp. What it reads is passed to that assistant: if it is an online service, your notes are sent to it.", loginLabel: "Start at login", lblLogin: "Login", loginHint: "Cairn starts when you log in and stays in the background. Off, it only starts when you open Cairn.app. The change applies from your next login.", menubarHint: "A small icon in the Mac menu bar shows what Cairn is doing (processing, queue) and tells you when notes are ready. No text of a note appears there.",
       addFiles: "Add audio files", dropHere: "Drop your audio files", uploading: "Sending {name}", filesAdded: "{n} file(s) added", filesDup: "{n} already here", fileBad: "File refused: it is not a supported audio recording",
-      importLabel: "Import and transcribe", importHint: "Import and process the recordings", count: "Recordings on the Pocket",
-      batTip: "Pocket battery: {n}%", batCharging: " · charging (plugged in)",
+      importLabel: "Import and transcribe", importHint: "Import and process the recordings",
       eyeShow: "Show the list", eyeHide: "Hide the list", hiddenNote: "Secure mode",
       rowHint: "Open", actionsHint: "Show actions", durHint: "Length", dateDur: "Date · length · language", scoreNoteHint: "Note fidelity: share of the note's numbers and names found in the transcript", scoreNaLang: "Fidelity cannot be measured: the note is not in the language of the recording and has few numbers and names. Redo the note in the recording's language to measure it", scoreNaFew: "Fidelity cannot be measured: the note has too few numbers, names or terms to check", scoreTermsHint: "Note fidelity: the note has few numbers and names, so it is measured on its key terms found in the transcript", scoreRawHint: "Raw transcript confidence: the speech engine's own estimate, deliberately cautious on spontaneous speech", rawLegend: "Raw transcript confidence",
       rename: "Rename", saveName: "Save", viewText: "View transcript", copyText: "Copy transcript", closeLbl: "Close", noText: "No transcript.", textLegend: "Highlighted passages are worth checking.", redo: "Redo", redoHint: "Redo the note at the chosen level. The audio is transcribed again only if the speech model has changed.",
       passages: " to check", tplHint: "Note type", tpl: { meeting: "Meeting", call: "Call", presentation: "Presentation", idea: "Idea", other: "Note" },
       deleteLocal: "Delete from this computer", deleteHint: "Delete the recording",
-      deleteConfirm: "Delete the audio, transcript and summary, on the Pocket and on this computer? This cannot be undone.", deleteConfirmOff: "Delete the audio, transcript and summary on this computer? The Pocket is not connected: its file will be erased the next time it is connected. This cannot be undone.", deletedLater: "Deleted · the Pocket file will be erased at the next connection",
+      deleteConfirm: "Delete the audio, transcript and summary on this computer? This cannot be undone.",
       copied: "Copied", redoing: "Note redone: ", renamed: "Name saved", deleted: "Deleted", 
       ready: "Ready", waiting: "Waiting", failed: "Failed: rerun the summary", done: "Done", modelDown: "Local engine stopped: restart Cairn",
-      privAuto: "Automatic check", privOk: "no connection to the outside", privBad: "connections detected, see docs/PRIVACY.md", privNone: "pending", autoCheck: "Check for updates", autoHint: "One request to GitHub per day", autoProcess: "Process automatically", autoProcessHint: "Transcribes and summarizes waiting recordings without waiting for your click. Stop pauses it.", autoImport: "Import on connect", autoImportHint: "Copies new recordings as soon as the Pocket is connected, without processing them", queueTip: "{n} waiting to be processed",
+      privAuto: "Automatic check", privOk: "no connection to the outside", privBad: "connections detected, see docs/PRIVACY.md", privNone: "pending", autoCheck: "Check for updates", autoHint: "One request to GitHub per day", autoProcess: "Process automatically", autoProcessHint: "Transcribes and summarizes waiting recordings without waiting for your click. Stop pauses it.", queueTip: "{n} waiting to be processed",
       processNow: "Process now", skipIt: "Skip", skipped: "Skipped", putBack: "Put back in the queue", stopJob: "Stop",
-      steps: { copying: "Copying from the Pocket", securing: "Encrypting the Pocket", indexing: "Indexing for search", transcribing: "Transcribing", diarizing: "Identifying speakers", summarizing: "Writing the note", sealing: "Encrypting the data", opening: "Decrypting the data", privacy: "Checking privacy" },
+      steps: { indexing: "Indexing for search", transcribing: "Transcribing", diarizing: "Identifying speakers", summarizing: "Writing the note", sealing: "Encrypting the data", opening: "Decrypting the data", privacy: "Checking privacy" },
       none: "No recordings.", tldr: "TL;DR", actions: "Actions", points: "Key points", noSpeech: "No speech detected.",
       months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], error: "Error: "
     }
@@ -263,7 +227,7 @@
   var S = {
     ui: null, hidden: true, settingsOpen: false, aboutOpen: false, open: null, edit: null, draft: "", exp: null,
     delConfirm: false, rr: "mid", rl: "en", sp: "auto", server: null, full: {}, about: null, upd: null,
-    folderEdit: false, folderDraft: "", wasRunning: false, keyEdit: false, keyDraft: "", hfEdit: false, hfDraft: "", pplOpen: false, ppl: null, pplEdit: null, pplDraft: "", pplShow: {}, confirmKey: null, segEdit: null, findSem: null, findSemQ: "", semTimer: null, vcOpen: false, vc: null, vcCount: -1, vcDraft: {}, vcCtx: {}, vaultOpen: false, vPass: "", vPass2: "", vTrust: null, vAuto: true, vocabEdit: false, vocabDraft: "", pickMode: false, pick: {}, vFrom: "", vTo: "", vRange: false, taskEdit: null, taskDel: null, tagEdit: null, tagDraft: "", tagFilter: "", pickTag: "", tplOpen: false, tplEdit: null, tplDel: null, findOpen: false, findQ: "", findRes: null, tasksOpen: false, tasks: null
+    folderEdit: false, folderDraft: "", wasRunning: false, hfEdit: false, hfDraft: "", pplOpen: false, ppl: null, pplEdit: null, pplDraft: "", pplShow: {}, confirmKey: null, segEdit: null, findSem: null, findSemQ: "", semTimer: null, vcOpen: false, vc: null, vcCount: -1, vcDraft: {}, vcCtx: {}, vocabEdit: false, vocabDraft: "", pickMode: false, pick: {}, vFrom: "", vTo: "", vRange: false, taskEdit: null, taskDel: null, tagEdit: null, tagDraft: "", tagFilter: "", pickTag: "", tplOpen: false, tplEdit: null, tplDel: null, findOpen: false, findQ: "", findRes: null, tasksOpen: false, tasks: null
   };
   var lastView = "";
   var toastTimer = null;
@@ -303,12 +267,6 @@
     return '<div class="seg ' + size + '">' + ["fr", "en"].map(function (k) {
       return '<button type="button" class="' + (current === k ? "on" : "") + '" data-a="' + prefix + '" data-v="' + k + '"' + tip(hint) + ">" + k.toUpperCase() + "</button>";
     }).join("") + "</div>";
-  }
-  function vaultError(e, t) {
-    if (e.message === "wrong_password") { return t.vaultWrong; }
-    if (e.message === "no_pocket") { return t.vaultOffText; }
-    if (e.message === "vault_unavailable") { return t.vaultMissing; }
-    return e.message;
   }
   var KEY = "";
   try {  // the key comes in the address once, then lives in this page's own storage (it belongs to this address and port only)
@@ -407,7 +365,13 @@
   function modelRow(kind, m, t, job) {
     var running = job && job.state === "running" && job.kind === kind && job.id === m.id;
     var h = '<div class="mrow"><div class="minfo"><div class="mname">' + esc(m.label) + "</div>";
-    h += '<div class="small">' + esc(t.mTier[m.tier] + " · " + gb(m.bytes) + " · " + t.mRam.replace("{n}", m.ram)) + "</div></div>";
+    h += '<div class="small">' + esc(t.mTier[m.tier] + " · " + gb(m.bytes) + " · " + t.mRam.replace("{n}", m.ram)) + "</div>";
+    if (m.quality) {
+      var qLabel = t.mQuality[m.quality] || m.quality;
+      var qTip = m.wer_fr != null ? t.mWerNote.replace("{wer}", m.wer_fr) : (m.quality_note || "");
+      h += '<div class="small"' + tip(qTip) + ">" + esc(qLabel) + "</div>";
+    }
+    h += "</div>";
     if (running) { h += '<span class="small">' + esc(t.mDownloading.replace("{pct}", job.pct)) + "</span>"; }
     else if (m.selected) {
       h += '<span class="row gap8"><span class="mtag">' + esc(t.mInUse) + "</span>" +
@@ -422,24 +386,6 @@
     if (S.mAsk && S.mAsk.kind === kind && S.mAsk.id === m.id) { h += confirmBox(t.mConfirm.replace("{name}", m.label).replace("{size}", gb(m.bytes)), "mGo", t); }
     if (S.mDel && S.mDel.kind === kind && S.mDel.id === m.id) { h += confirmBox(t.mRemoveConfirm.replace("{name}", m.label), "mDelGo", t); }
     return h;
-  }
-
-  function batteryIcon(level, charging) {  // the fill follows the level: green from 50 %, orange from 20 %, red below; a bolt while the Pocket is plugged in
-    var color = level >= 50 ? "var(--green)" : (level >= 20 ? "var(--orange)" : "var(--red)");
-    var svg = '<svg width="28" height="14" viewBox="0 0 28 14" fill="none" aria-hidden="true"><rect x="0.75" y="0.75" width="23.5" height="12.5" rx="3.5" stroke="' + color + '" stroke-width="1.5"></rect>' +
-      '<rect x="3" y="3" width="' + Math.max(1.5, 19 * level / 100).toFixed(1) + '" height="8" rx="1.8" fill="' + color + '"></rect><rect x="25.5" y="4.5" width="2" height="5" rx="1" fill="' + color + '"></rect>';
-    if (charging) { svg += '<path d="M13.6 2.6 8.9 7.6h3l-1 3.8 4.8-5.2h-3.1z" fill="#fff" stroke="' + color + '" stroke-width="0.9" stroke-linejoin="round"></path>'; }
-    return svg + "</svg>";
-  }
-
-  function pocketStatusDetails(t, st) {
-    var ps = st.pocket_status || {}, d = ps.data || {};
-    if (ps.state === "rejected") { return t.pocketKeyRejected; }
-    var parts = [];
-    if (d.firmware) { parts.push("FW " + d.firmware); }
-    if (d.state != null) { parts.push(d.state === 0 ? t.pocketIdle : String(d.state)); }
-    if (d.total_kb) { parts.push(pct(Math.round(100 * d.used_kb / d.total_kb))); }
-    return parts.join(" · ");
   }
 
   function diarRow(m, t, job) {
@@ -519,15 +465,12 @@
   function viewSettings(t, st) {
     var s = st.settings || {}, li = st.lock || {}, terms = s.vocabulary || [], tpls = s.templates || [];
     var todo = (st.totals && st.totals.vocab_todo) || 0, check = (st.totals && st.totals.vocab_check) || 0;
-    var keyWarn = (st.pocket_status || {}).state === "rejected";
-    var auto = toggleTile(t, "autoimport", s.autoimport !== false, TI.bluetooth, t.lblImport, t.autoImport, t.autoImportHint) +
-      toggleTile(t, "autoprocess", s.autoprocess === true, TI.play, t.lblProcess, t.autoProcess, t.autoProcessHint) +
+    var auto = toggleTile(t, "autoprocess", s.autoprocess === true, TI.play, t.lblProcess, t.autoProcess, t.autoProcessHint) +
       toggleTile(t, "tagsSuggest", s.tags_suggest === true, TI.tag, t.lblTags, t.tagsSuggest, t.tagsSuggestHint) +
       toggleTile(t, "autocheck", s.autocheck !== false, TI.refresh, t.lblUpdates, t.autoCheck, t.autoHint) +
       (st.menubar && st.menubar.available ? toggleTile(t, "menubarToggle", s.menubar !== false, TI.menubar, t.lblMenubar, t.menubarLabel, t.menubarHint) : "") +
       (st.login && st.login.available ? toggleTile(t, "loginToggle", st.login.on !== false, TI.power, t.lblLogin, t.loginLabel, t.loginHint) : "");
     var privacy = toggleTile(t, "keepToggle", s.audio_keep === false, TI.eraser, t.lblKeep, t.keepLabel, t.keepHint) +
-      (vaultInfo(st) && vaultInfo(st).available ? toggleTile(t, "vaultAuto", s.pocket_secure_auto === true, TI.shield, t.lblVault, t.vaultSetting, t.vaultSettingHint) : "") +
       tileBtn(t, { a: "tile", v: "lock", on: !!li.enabled, toggle: true, icon: TI.lock, label: t.lblLock, full: t.lockSection, hint: t.lockHint });
     var content = openTile(t, "vocab", !!S.vocabPanel, TI.book, t.lblVocab, t.vocab + (terms.length ? " · " + terms.length : ""), t.vocabHint, (check || todo) ? "warn" : "") +
       openTile(t, "tpl", !!S.tplOpen, TI.doc, t.lblTpl, t.tplMine + (tpls.length ? " · " + tpls.length : ""), t.tplEditHint) +
@@ -543,7 +486,6 @@
       if (st.diar_installed && s.diarize) { adv += toggleTile(t, "voicesSet", s.voices === true, TI.mic, t.lblVoices, t.voices, t.voicesHint); }
     }
     adv += openTile(t, "hf", !!S.hfEdit, TI.key, t.lblToken, s.hf_token ? t.hfTokenOn : t.hfTokenNone, t.hfTokenHint) +
-      openTile(t, "key", !!S.keyEdit, TI.plug, t.lblKey, keyWarn ? t.pocketKeyRejected : (s.pocket_key ? t.pocketKeyOn : t.pocketKeyNone), t.pocketKeyHint, keyWarn ? "warn" : "") +
       toggleTile(t, "mcpToggle", s.mcp === true, TI.link, t.lblMcp, t.mcpLabel, t.mcpHint) +
       openTile(t, "models", !!S.modelsOpen, TI.cpu, t.lblModels, t.models, t.modelsHint);
     var h = '<div class="card panel"><div class="grp first">' + esc(t.grpAuto) + '</div><div class="tiles">' + auto + '</div>' +
@@ -579,11 +521,6 @@
         '<button type="button" class="ib blue" data-a="hfSave"' + tip(t.saveName) + ">" + I.checkW + "</button>" +
         (s.hf_token ? '<button type="button" class="ib" data-a="hfClear"' + tip(t.hfTokenCleared) + ">" + I.trash + "</button>" : "") + "</div>";
     }
-    if (S.keyEdit) {
-      d += '<div class="small" style="margin:0 0 8px">' + esc(t.pocketKeyHint) + '</div><div class="name" style="margin:0 0 6px"><input id="keyInput" type="text" value="' + esc(S.keyDraft) + '" placeholder="' + esc(t.pocketKeyType) + '" aria-label="' + esc(t.pocketKey) + '">' +
-        '<button type="button" class="ib blue" data-a="keySave"' + tip(t.saveName) + ">" + I.checkW + "</button>" +
-        (s.pocket_key ? '<button type="button" class="ib" data-a="keyClear"' + tip(t.pocketKeyCleared) + ">" + I.trash + "</button>" : "") + "</div>";
-    }
     if (S.folderEdit) {
       d += '<div class="name" style="margin:0 0 6px"><input id="folderInput" type="text" value="' + esc(S.folderDraft) + '" placeholder="' + esc(t.folderType) + '" aria-label="' + esc(t.folderType) + '">' +
         '<button type="button" class="ib blue" data-a="folderSave"' + tip(t.saveName) + ">" + I.checkW + "</button></div>";
@@ -604,58 +541,6 @@
     }).join("") + "</div>";
   }
 
-  function vaultInfo(st) { return (st && st.pocket && st.pocket.vault) || null; }
-
-  function secureButton(t, st) {
-    var v = vaultInfo(st);
-    if (!v) { return ""; }
-    var kind, text;
-    if (!v.available) { kind = "idle"; text = t.vaultMissing; }
-    else if (!st.pocket.connected) { kind = "idle"; text = t.vaultTipOff; }
-    else if (v.state === "secured") { kind = "ok"; text = t.vaultTipOk; }
-    else if (v.state === "locked") { kind = "lock"; text = t.vaultTipLocked; }
-    else { kind = "risk"; text = t.vaultTipRisk; }
-    var working = v.available && st.job.running && (st.job.kind === "secure" || st.job.step === "securing");
-    if (working) { text = t.vaultTipWork; }
-    var shackle = kind === "risk" ? "M10.2 10.6V9.4a1.8 1.8 0 0 1 3.4-.6" : "M10.2 10.6V9.4a1.8 1.8 0 0 1 3.6 0v1.2";  // open while the recordings can be read
-    return '<button type="button" class="secbtn ' + kind + (working ? " work" : "") + (S.vaultOpen ? " open" : "") + '" data-a="vault"' + tip(t.vault + colon() + text) + ' aria-expanded="' + (!!S.vaultOpen) + '">' +
-      '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-      '<path class="sh" d="M12 2.8 4.6 5.7v5.6c0 4.5 3 8.4 7.4 9.9 4.4-1.5 7.4-5.4 7.4-9.9V5.7L12 2.8Z"></path>' +
-      '<rect x="8.9" y="10.6" width="6.2" height="5" rx="1.3"></rect><path d="' + shackle + '"></path></svg></button>';
-  }
-
-  function viewVault(t, st) {
-    var v = vaultInfo(st);
-    if (!v) { return ""; }
-    var h = '<div class="card panel vault"><div class="row between" style="padding:14px 0 4px"><span class="text" style="font-weight:600">' + esc(t.vault) + "</span></div>";
-    if (!v.available) { return h + '<div class="small" style="padding:6px 0 16px">' + esc(t.vaultMissing) + "</div></div>"; }
-    if (!st.pocket.connected) { return h + '<div class="small" style="padding:6px 0 16px">' + esc(t.vaultOffText) + "</div></div>"; }
-    var field = function (id, value, label) {
-      return '<div class="name" style="margin:6px 0"><input id="' + id + '" type="password" class="dinput" style="flex:1;width:auto" autocomplete="' + (id === "vPass2" || (S.server && S.server.pocket.vault.state === "none") ? "new-password" : "current-password") + '" value="' + esc(value) + '" placeholder="' + esc(label) + '" aria-label="' + esc(label) + '"></div>';
-    };
-    var row = function (label, hint, control) {
-      return '<div class="setrow" style="min-height:52px"' + tip(hint) + '><span class="text" style="font-size:14px">' + esc(label) + "</span>" + control + "</div>";
-    };
-    if (v.state === "none") {
-      h += '<div class="text" style="font-size:14px;padding:4px 0 6px">' + esc(t.vaultIntro) + "</div>" + field("vPass", S.vPass, t.vaultPass) + field("vPass2", S.vPass2, t.vaultPass2);
-      h += row(t.vaultTrust, t.vaultTrustHint, onOff("vaultTrust", S.vTrust !== false, t)) + row(t.vaultSetting, t.vaultSettingHint, onOff("vaultAutoNew", S.vAuto !== false, t));
-      h += '<div class="small" style="padding:4px 0 10px">' + esc(t.vaultWarn) + "</div>";
-      h += '<div class="row" style="justify-content:flex-end;padding:0 0 14px"><button type="button" class="ib blue" data-a="vaultCreate"' + tip(t.vaultCreate) + ">" + I.checkW + "</button></div>";
-    } else if (v.state === "locked") {
-      h += '<div class="text" style="font-size:14px;padding:4px 0 6px">' + esc(t.vaultLockedText.replace("{n}", v.locked)) + "</div>" + field("vPass", S.vPass, t.vaultPassAsk);
-      h += row(t.vaultTrust, t.vaultTrustHint, onOff("vaultTrust", S.vTrust === true, t));
-      h += '<div class="row" style="justify-content:flex-end;padding:0 0 14px"><button type="button" class="ib blue" data-a="vaultUnlock"' + tip(t.vaultUnlock) + ">" + I.checkW + "</button></div>";
-    } else {
-      var partial = v.state === "partial";
-      h += '<div class="text" style="font-size:14px;padding:4px 0 6px">' + esc((partial ? t.vaultPartial : t.vaultSecured).replace("{n}", partial ? v.plain : v.sealed)) + "</div>";
-      if (!partial) { h += '<div class="small" style="padding:0 0 8px">' + esc(t.vaultLimit) + "</div>"; }
-      h += row(t.vaultSetting, t.vaultSettingHint, onOff("vaultAuto", st.settings.pocket_secure_auto === true, t));
-      if (S.confirmKey === "vaultForget") { h += confirmBox(t.vaultForgetAsk, "vaultForgetGo", t); }
-      h += '<div class="row between" style="padding:6px 0 14px"><button type="button" class="ib" data-a="vaultForget"' + tip(t.vaultForget) + ">" + I.trash + "</button>" +
-        (partial ? '<button type="button" class="ib blue" data-a="vaultNow"' + tip(t.vaultNow) + ">" + I.checkW + "</button>" : "") + "</div>";
-    }
-    return h + "</div>";
-  }
 
   function highlight(text, word) {
     if (!word) { return esc(text); }
@@ -844,13 +729,12 @@
 
   function viewSetup(t) {
     var r = S.setup, h = '<div class="card about"><div><div class="t">' + esc(t.setupTitle) + '</div><div class="small">' + esc(t.setupSub) + "</div></div>";
-    var names = { speech: "cSpeech", ollama: "cOllama", llm: "cLlm", ffmpeg: "cFfmpeg", memory: "cMemory", disk: "cDisk", pocket: "cPocket", profile: "cProfile" };
+    var names = { speech: "cSpeech", ollama: "cOllama", llm: "cLlm", ffmpeg: "cFfmpeg", memory: "cMemory", disk: "cDisk", profile: "cProfile" };
     var hints = { speech: "hSpeech", ollama: "hOllama", llm: "hLlm", ffmpeg: "hFfmpeg", memory: "hMemory", disk: "hDisk" };
     h += '<div style="display:flex;flex-direction:column;gap:8px">';
     ((r && r.checks) || []).forEach(function (c) {
       var ok = c.status === "ok", text = t.cOk;
-      if (c.id === "pocket") { text = ok ? t.pOk : (c.status === "norecord" ? t.pNoRecord : t.pAbsent); }
-      else if (c.id === "profile") { text = t.pProfile.replace("{a}", t.pTier[c.advised]).replace("{c}", t.pTier[c.current] || t.pTier.custom); }
+      if (c.id === "profile") { text = t.pProfile.replace("{a}", t.pTier[c.advised]).replace("{c}", t.pTier[c.current] || t.pTier.custom); }
       else if (!ok) { text = t[hints[c.id]].replace("{n}", c.gb); }
       var fix = !ok && (c.id === "speech" || c.id === "llm") ? '<button type="button" class="mbtn" data-a="fixModel">' + esc(t.getIt) + "</button>" : "";
       h += '<div class="comp"><span class="cn">' + esc(t[names[c.id]]) + '</span><span class="cv" style="white-space:normal">' + esc(text) + "</span><span></span>" + (ok ? I.checkB : (fix || I.warnB)) + "</div>";
@@ -940,7 +824,7 @@
     h += '<button type="button" class="ib" data-a="askDelete"' + tip(t.deleteHint) + ">" + I.trash + "</button></div></div>";
     h += tagPanel(n, t);
     if (S.rediarConfirm === n.id) { h += confirmBox(t.rediarizeConfirm, "rediarizeGo", t); }
-    if (S.delConfirm) { h += confirmBox(S.server && S.server.pocket && S.server.pocket.connected ? t.deleteConfirm : t.deleteConfirmOff, "confirmDelete", t); }
+    if (S.delConfirm) { h += confirmBox(t.deleteConfirm, "confirmDelete", t); }
     if (n.error) { h += '<div class="err">' + esc(t.error + n.error) + "</div>"; }
     if (full && full.summary) {
       var s = full.summary;
@@ -1309,21 +1193,11 @@
       ring = Math.min(1, (job.done + part) / job.total);
     }
     else if (st.totals.notes) { ring = st.totals.done / st.totals.notes; }
-    var connected = st.pocket.connected;
-    var canImport = !job.running && (connected || st.totals.waiting > 0);
+    var canImport = !job.running && st.totals.waiting > 0;
     var h = '<main class="wrap"><div class="head"><div class="row gap12"><div class="bw"><h1 class="brand"' + tip(t.brand) + '>Cairn</h1><div class="sub">' + esc(t.aboutTagline) + "</div></div>";
-    var dotTip = connected ? t.connected : t.disconnected;
-    if (st.settings.pocket_key) {
-      var pd = pocketStatusDetails(t, st);
-      if (pd) { dotTip += " · " + pd; }
-    }
-    h += '<button type="button" class="dotbtn"' + tip(dotTip) + '><span class="dot" style="background:' + (connected ? "var(--green)" : "var(--orange)") + ";box-shadow:0 0 0 4px " + (connected ? "rgba(31,157,85,.18)" : "rgba(200,109,81,.24)") + '"></span></button>';
     var pv = st.privacy, sc = !pv ? "#86868B" : (pv.ok ? "#1E8E3E" : "#A4452A");
     var pt = t.localHint + ". " + t.privAuto + ": " + (!pv ? t.privNone : (pv.ok ? t.privOk + " · " + fmtDate(pv.when) : t.privBad));
     h += '<span class="pill"' + tip(pt) + ">" + I.shield(sc, 18) + esc(t.local) + "</span>";
-    var charging = connected && st.battery && st.battery.level != null && st.battery.level < 100;  // plugged in and not full: the Pocket does not publish its charging state
-    if (st.battery && st.battery.level != null) { h += '<span class="bat"' + tip(t.batTip.replace("{n}", st.battery.level) + (charging ? t.batCharging : "")) + ">" + batteryIcon(st.battery.level, charging) + "</span>"; }
-    h += secureButton(t, st);
     h += "</div>";
     var other = ui() === "fr" ? "en" : "fr";
     h += '<div class="row" style="gap:2px">';
@@ -1335,7 +1209,6 @@
     h += '<button type="button" class="ib plain' + (S.hidden ? " hiddenon" : "") + '" data-a="eye" aria-pressed="' + S.hidden + '"' + tip(S.hidden ? t.eyeShow : t.eyeHide) + ">" + (S.hidden ? I.eyeOff : I.eye) + "</button>";
     h += '<button type="button" class="ib plain' + bg(S.settingsOpen) + ((st.totals && st.totals.vocab_check) ? " upd" : "") + '" data-a="settings"' + tip(t.settings) + ">" + I.gear + "</button>";
     h += '<button type="button" class="ib plain' + bg(S.aboutOpen) + (st.update && st.update.available ? " upd" : "") + '" data-a="about"' + tip(t.about) + ">" + I.info + "</button></div></div>";
-    if (S.vaultOpen) { h += viewVault(t, st); }
     if (S.settingsOpen) { h += viewSettings(t, st); }
     if (S.findOpen) { h += viewFind(t); }
     if (S.tasksOpen) { h += viewTasks(t); }
@@ -1345,7 +1218,7 @@
     h += '<div class="side"><div class="hero"><div class="ring"' + (job.running ? tip(stepText(job, t)) : "") + '><svg class="arc" width="156" height="156" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#E5E5EA" stroke-width="3"></circle>' +
       '<circle cx="50" cy="50" r="46" fill="none" stroke="#3368A0" stroke-width="3" stroke-linecap="round" stroke-dasharray="' + (ring * 289).toFixed(1) + ' 289" transform="rotate(-90 50 50)"></circle></svg>';
     h += '<button type="button" class="import' + (job.running ? " busy" : "") + '" data-a="import"' + (canImport ? "" : " disabled") + tip(t.importHint) + ">" + I.downBig + "</button>";
-    var todo = (st.pocket.new || 0) + (st.totals.waiting || 0);
+    var todo = st.totals.waiting || 0;
     if (todo > 0) { h += '<span class="badge"' + tip(t.queueTip.replace("{n}", todo)) + ">" + todo + "</span>"; }
     h += "</div></div>";
     if (!st.ollama) { h += '<div class="err">' + esc(t.modelDown) + "</div>"; }
@@ -1671,42 +1544,8 @@
     vcIgnore: function (v, id) {
       api("POST", "/api/vocabulary/check/ignore", { key: id }).then(function () { S.vc = (S.vc || []).filter(function (x) { return x.key !== id; }); refresh(); });
     },
-    vault: function () {
-      S.vaultOpen = !S.vaultOpen; S.vPass = ""; S.vPass2 = ""; S.vTrust = null;
-      if (S.vaultOpen) {
-        S.settingsOpen = false; S.aboutOpen = false; S.findOpen = false; S.tasksOpen = false;
-        setTimeout(function () { var el = document.getElementById("vPass"); if (el) { el.focus(); } }, 60);  // the keyboard lands on the password
-      }
-    },
-    vaultTrust: function (v) { S.vTrust = v === "1"; },
-    vaultAutoNew: function (v) { S.vAuto = v === "1"; },
-    vaultAuto: function (v) { api("POST", "/api/settings", { pocket_secure_auto: v === "1" }).then(refresh); },
-    vaultCreate: function () {
-      var t = T();
-      if (S.vPass.length < 10) { flash(t.vaultShort); return; }
-      if (S.vPass !== S.vPass2) { flash(t.vaultMismatch); return; }
-      api("POST", "/api/vault/create", { password: S.vPass, trust: S.vTrust !== false, auto: S.vAuto !== false })
-        .then(function (r) { S.vPass = ""; S.vPass2 = ""; S.vaultOpen = false; flash(S.vTrust !== false && r.trusted === false ? t.vaultNoKeychain : t.vaultStarted); refresh(); })
-        .catch(function (e) { flash(t.error + vaultError(e, t)); });
-    },
-    vaultUnlock: function () {
-      var t = T();
-      if (!S.vPass) { return; }
-      api("POST", "/api/vault/unlock", { password: S.vPass, trust: S.vTrust === true })
-        .then(function (r) { S.vPass = ""; S.vaultOpen = false; flash(S.vTrust === true && r.trusted === false ? t.vaultNoKeychain : t.vaultUnlocked); refresh(); })
-        .catch(function (e) { flash(t.error + vaultError(e, t)); });
-    },
-    vaultNow: function () {
-      var t = T();
-      api("POST", "/api/vault/secure").then(function () { S.vaultOpen = false; flash(t.vaultStarted); refresh(); }).catch(function (e) { flash(t.error + vaultError(e, t)); });
-    },
-    vaultForget: function () { S.confirmKey = "vaultForget"; },
-    vaultForgetGo: function () {
-      S.confirmKey = null;
-      api("POST", "/api/vault/forget").then(function () { S.vaultOpen = false; flash(T().vaultForgotten); refresh(); });
-    },
     tile: function (v) {
-      var flags = { vocab: "vocabPanel", tpl: "tplOpen", ppl: "pplOpen", hf: "hfEdit", key: "keyEdit", models: "modelsOpen", lock: "lockPanel" };
+      var flags = { vocab: "vocabPanel", tpl: "tplOpen", ppl: "pplOpen", hf: "hfEdit", models: "modelsOpen", lock: "lockPanel" };
       var li = (S.server && S.server.lock) || {}, was = !!S[flags[v]];
       Object.keys(flags).forEach(function (k) { S[flags[k]] = false; });
       S.vcOpen = false; S.vocabEdit = false; S.folderEdit = false; S.lockForm = ""; S.lockErr = "";
@@ -1715,14 +1554,13 @@
       if (v === "tpl") { S.tplEdit = null; S.tplDel = null; }
       else if (v === "ppl") { S.pplEdit = null; S.ppl = null; loadPeople(); }
       else if (v === "hf") { S.hfDraft = ""; }
-      else if (v === "key") { S.keyDraft = ""; }
       else if (v === "models") { S.mAsk = null; loadModels(); }
       else if (v === "lock" && !li.enabled) { S.lockForm = "on"; }
     },
-    settings: function () { S.settingsOpen = !S.settingsOpen; if (S.settingsOpen) { S.findOpen = false; S.tasksOpen = false; S.vaultOpen = false; } },
+    settings: function () { S.settingsOpen = !S.settingsOpen; if (S.settingsOpen) { S.findOpen = false; S.tasksOpen = false; } },
     find: function () {
       S.findOpen = !S.findOpen;
-      if (S.findOpen) { S.settingsOpen = false; S.aboutOpen = false; S.tasksOpen = false; S.vaultOpen = false; setTimeout(function () { var el = document.getElementById("findInput"); if (el) { el.focus(); } }, 50); }
+      if (S.findOpen) { S.settingsOpen = false; S.aboutOpen = false; S.tasksOpen = false; setTimeout(function () { var el = document.getElementById("findInput"); if (el) { el.focus(); } }, 50); }
     },
     askGo: function () {
       var q = S.findQ.trim();
@@ -1750,7 +1588,7 @@
     },
     tasksToggle: function () {
       S.tasksOpen = !S.tasksOpen;
-      if (S.tasksOpen) { S.settingsOpen = false; S.aboutOpen = false; S.findOpen = false; S.vaultOpen = false; loadTasks(); }
+      if (S.tasksOpen) { S.settingsOpen = false; S.aboutOpen = false; S.findOpen = false; loadTasks(); }
     },
     tplAsk: function () { S.tplOpen = !S.tplOpen; S.tplEdit = null; S.tplDel = null; },
     tplNew: function () { S.tplEdit = { idx: -1, name: "", prompt: "" }; },
@@ -1849,7 +1687,7 @@
     },
     about: function () {
       S.aboutOpen = !S.aboutOpen;
-      if (S.aboutOpen) { S.findOpen = false; S.tasksOpen = false; S.vaultOpen = false; }
+      if (S.aboutOpen) { S.findOpen = false; S.tasksOpen = false; }
       if (S.aboutOpen) { api("GET", "/api/about").then(function (a) { S.about = a; render(); }); }
     },
     eye: function () {
@@ -1918,7 +1756,7 @@
     askDelete: function () { S.delConfirm = true; },
     confirmDelete: function () {
       var id = S.open;
-      api("POST", "/api/note/" + encodeURIComponent(id) + "/delete").then(function (r) { S.open = null; S.delConfirm = false; flash(r.pocket ? T().deleted : T().deletedLater); refresh(); })
+      api("POST", "/api/note/" + encodeURIComponent(id) + "/delete").then(function () { S.open = null; S.delConfirm = false; flash(T().deleted); refresh(); })
         .catch(function (e) { S.delConfirm = false; flash(T().error + e.message); });
     },
     askRediarize: function (v, id) { S.rediarConfirm = id; },
@@ -1936,21 +1774,6 @@
     folderSave: function () {
       api("POST", "/api/settings", { audio_dir: S.folderDraft }).then(function () { S.folderEdit = false; flash(T().folderSaved); refresh(); })
         .catch(function (e) { flash(T().error + e.message); });
-    },
-    keyAsk: function () {
-      S.keyEdit = !S.keyEdit;
-      S.keyDraft = "";  // the key is never sent back to the page
-    },
-    keySave: function () {
-      var t = T(), key = S.keyDraft.trim();
-      if (key.length !== 16) { flash(t.pocketKeyInvalid); return; }
-      api("POST", "/api/settings", { pocket_key: key }).then(function () { S.keyEdit = false; flash(t.pocketKeySaved); refresh(); })
-        .catch(function (e) { flash(t.error + e.message); });
-    },
-    keyClear: function () {
-      var t = T();
-      api("POST", "/api/settings", { pocket_key: "" }).then(function () { S.keyEdit = false; flash(t.pocketKeyCleared); refresh(); })
-        .catch(function (e) { flash(t.error + e.message); });
     },
     diarize: function (v) {
       api("POST", "/api/settings", { diarize: v === "1" }).then(refresh).catch(function (e) { flash(T().error + e.message); });
@@ -2083,14 +1906,11 @@
   document.addEventListener("input", function (ev) {
     if (ev.target.id === "nameInput") { S.draft = ev.target.value; }
     if (ev.target.id === "folderInput") { S.folderDraft = ev.target.value; }
-    if (ev.target.id === "keyInput") { S.keyDraft = ev.target.value; }
     if (ev.target.id === "hfInput") { S.hfDraft = ev.target.value; }
-    if (ev.target.id === "vPass") { S.vPass = ev.target.value; }
     if (ev.target.id === "pplInput") { S.pplDraft = ev.target.value; render(); }
     if (String(ev.target.id).indexOf("vcR:") === 0) { S.vcDraft[ev.target.id.slice(4)] = ev.target.value; }
     if (String(ev.target.id).indexOf("vcC:") === 0) { S.vcCtx[ev.target.id.slice(4)] = ev.target.value; }
     if (S.segEdit && ev.target.id === "segInput") { S.segEdit.text = ev.target.value; }
-    if (ev.target.id === "vPass2") { S.vPass2 = ev.target.value; }
     if (ev.target.id === "vocabInput") { S.vocabDraft = ev.target.value; }
     if (S.tplEdit && ev.target.id === "tplName") { S.tplEdit.name = ev.target.value; }
     if (S.tplEdit && ev.target.id === "tplPrompt") { S.tplEdit.prompt = ev.target.value; }
@@ -2116,7 +1936,7 @@
       if (S.taskEdit) { S.taskEdit = null; render(); return; }
       if (S.tplEdit) { S.tplEdit = null; render(); return; }
       if (S.confirmKey) { S.confirmKey = null; render(); return; }
-      if (S.vaultOpen || S.settingsOpen || S.findOpen || S.tasksOpen || S.aboutOpen) { S.vaultOpen = S.settingsOpen = S.findOpen = S.tasksOpen = S.aboutOpen = false; render(); }
+      if (S.settingsOpen || S.findOpen || S.tasksOpen || S.aboutOpen) { S.settingsOpen = S.findOpen = S.tasksOpen = S.aboutOpen = false; render(); }
     }
     if (ev.key === "Enter" && ev.target.id === "findInput") { A.askGo(); render(); }
     if (ev.key === "Enter" && ev.target.id === "tkWhat") { A.taskSave(); render(); }
@@ -2126,7 +1946,6 @@
     if (ev.key === "Enter" && ev.target.id === "keyInput") { A.keySave(); }
     if (ev.key === "Enter" && ev.target.id === "hfInput") { A.hfSave(); }
     if (ev.key === "Enter" && ev.target.id === "pplInput") { A.pplSave(); }
-    if (ev.key === "Enter" && (ev.target.id === "vPass" || ev.target.id === "vPass2")) { (S.server.pocket.vault.state === "locked" ? A.vaultUnlock : A.vaultCreate)(); }
     if (ev.key === "Enter" && ev.target.id === "spkInput" && S.spkEdit) { saveSpeaker(S.spkEdit.id, S.spkEdit.raw); }
   });
 

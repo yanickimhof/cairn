@@ -20,7 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
-from . import ask, battery, catalog, config, diarize, embed, jobs, llm, lock, menubar, models, netguard, notes, pocket, pocket_status, privacy, render, score, search, service, setup, speech, tags, templates, upload, vault, vocab, vocabcheck, voices
+from . import ask, catalog, config, diarize, embed, jobs, llm, lock, menubar, models, netguard, notes, privacy, render, score, search, service, setup, speech, tags, templates, upload, vocab, vocabcheck, voices
 
 WEB = Path(__file__).parent / "web"
 STATIC = {"/": "index.html", "/index.html": "index.html", "/app.js": "app.js", "/style.css": "style.css", "/favicon.svg": "favicon.svg",
@@ -100,8 +100,6 @@ class App:
         self.port = 0
         self.downloads = models.Downloader()
         self.update_info = None  # set by the background watcher
-        self.gauge = battery.Gauge()  # battery of the Pocket, shown when it can be read
-        self.status = pocket_status.StatusGauge()  # firmware/state/storage, shown only once a session key is set
         self._check = {"sig": None, "items": [], "busy": False, "at": 0.0}
         self.check_wait = 20.0  # seconds between two looks at the names, however often the notes change
         self._check_notes = {}  # note id -> (file signature, what the note says about names)
@@ -112,87 +110,12 @@ class App:
         except Exception:  # noqa: BLE001
             pass
 
-    # Pocket
-
-    def pocket_state(self):
-        idle = {"connected": False, "count": 0, "new": 0, "vault": {"available": vault.available(), "state": "none", "plain": 0, "sealed": 0, "locked": 0, "trusted": False}}
-        try:
-            folder = pocket.find_pocket()
-            if not folder:
-                return idle
-            listing = pocket.scan(folder)
-            known = {(n.get("source"), n.get("size"), n.get("mtime")) for n in self.store.slim()}
-            fresh = [e for e in listing.readable if not self.store.is_ignored(e.rel, e.size, e.mtime) and (e.rel, e.size, e.mtime) not in known]
-            return {"connected": True, "count": len(listing.readable), "new": len(fresh), "vault": {
-                "available": vault.available(), "state": listing.state(), "plain": len(listing.plain), "sealed": len(listing.sealed),
-                "locked": listing.locked, "trusted": bool(listing.header) and vault.trusted(listing.header["id"])}}
-        except (OSError, vault.VaultError):
-            return idle
-
     def search_state(self):
         """The search by meaning: which model is used (None when there is none) and how much of the notes it has read."""
         model = config.load_settings().get("embed")
         if not model:
             return {"model": None, "indexed": 0, "total": 0}
         return embed.status(self.store, model)
-
-    # Pocket vault
-
-    def _vault_target(self):
-        if not vault.available():
-            raise ApiError(501, "vault_unavailable")
-        folder = pocket.find_pocket()
-        if not folder:
-            raise ApiError(409, "no_pocket")
-        return folder
-
-    def vault_create(self, password, trust, auto):
-        folder = self._vault_target()
-        if not isinstance(password, str):
-            raise ApiError(400, "bad_password")
-        try:
-            header, key = vault.create(folder, password)
-        except vault.VaultError as error:
-            raise ApiError(400, str(error))
-        except OSError as error:
-            raise ApiError(500, "The Pocket cannot be written to: %s" % error)
-        trusted = vault.remember(header["id"], key, bool(trust))
-        if auto:
-            config.save_settings({"pocket_secure_auto": True})
-        self.secure_now()
-        return trusted
-
-    def vault_unlock(self, password, trust):
-        folder = self._vault_target()
-        if not isinstance(password, str):
-            raise ApiError(400, "bad_password")
-        try:
-            key = vault.unlock(folder, password)
-        except vault.WrongPassword:
-            time.sleep(0.5)  # slows down guessing; scrypt already makes each try costly
-            raise ApiError(403, "wrong_password")
-        except vault.VaultError as error:
-            raise ApiError(400, str(error))
-        trusted = vault.remember(vault.read_header(folder)["id"], key, bool(trust))
-        try:
-            self.jobs.start_sync()  # the recordings of this Pocket come in now
-        except jobs.Busy:
-            pass
-        return trusted
-
-    def vault_forget(self):
-        """Take the key of this Pocket out of this computer. Without the Pocket at hand, every vault this computer has seen is forgotten."""
-        folder = pocket.find_pocket()
-        header = vault.read_header(folder) if folder else None
-        for vault_id in [header["id"]] if header else vault.known_ids():
-            vault.forget(vault_id)
-
-    def secure_now(self):
-        """Copy what is new and encrypt everything on the Pocket; if another job is running, as soon as it is done."""
-        try:
-            self.jobs.start_secure()
-        except jobs.Busy:
-            self.jobs.secure_wanted = True
 
     def waiting_count(self):
         """Recordings copied and waiting to be processed (a failed one is not retried by itself)."""
@@ -205,13 +128,10 @@ class App:
         everything = self.store.slim()
         data = {
             "version": config.VERSION,
-            "pocket": self.pocket_state(),
             "job": self.jobs.snapshot(),
             "ollama": llm.available(),
             "download": self.downloads.state(),
             "settings": config.public_settings(config.load_settings()),
-            "battery": self.gauge.snapshot(),
-            "pocket_status": self.status.snapshot(),
             "update": self.update_info,
             "lock": lock.info(),
             "menubar": {"available": menubar.available()},
@@ -276,8 +196,6 @@ class App:
         if wanted and embed.installed(wanted):
             found_embed = next((m for m in catalog.EMBED if m["id"] == wanted), None)
             comps.append({"name": "Search model", "ver": (found_embed or {}).get("label", wanted), "size": found.get(wanted) or found.get(wanted + ":latest") or 0, "ok": True})
-        libs = vault.libraries()
-        comps.append({"name": "Pocket vault", "ver": "AES-256-GCM", "size": sum(_size(d) for _, _, d in libs if d), "ok": vault.available()})
         base = Path(sys.base_prefix)
         owned = config.home() in base.parents or base == config.home()
         comps.append({"name": "Python", "ver": platform.python_version(), "size": _size(base) if owned or base.is_dir() else 0, "ok": True})
@@ -580,39 +498,6 @@ class App:
             return "text/plain", render.to_text(note), ".txt"
         raise ApiError(400, "bad_format")
 
-    def purge_pocket(self):
-        """Erase from the Pocket the recordings the person deleted. A file whose deletion was waiting for the
-        Pocket to be connected goes now. Returns how many files were erased."""
-        folder = pocket.find_pocket()
-        if not folder:
-            return 0
-        wanted = self.store.ignored_files()
-        if not wanted:
-            return 0
-        listing = pocket.scan(folder)
-        by_name = {}
-        for entry in listing.readable:
-            by_name.setdefault(entry.rel, []).append(entry)
-        erased, root = 0, folder.resolve()
-        for rel, meta in sorted(wanted.items()):
-            entries = by_name.get(rel, [])
-            try:
-                if not entries and listing.locked:
-                    continue  # an encrypted file may be the one: its name cannot be read without the key
-                mine = [e for e in entries if meta is None or (e.size, e.mtime) == meta]  # a name used again by another recording is not erased
-                for entry in mine:  # every copy: a crash can leave the same recording twice
-                    target = entry.path.resolve()
-                    if root in target.parents and target.is_file():
-                        pocket.shred(target, entry.size)
-                        target.unlink()
-                        erased += 1
-                        if entry.sealed and listing.header:
-                            vault.drop_index(listing.header["id"], entry.fid)
-                self.store.ignore(rel, on=False)  # gone from the Pocket: nothing left to remember
-            except OSError:
-                continue  # read-only or busy: tried again at the next connection
-        return erased
-
     @staticmethod
     def _drop_empty_day(folder):
         """Remove the dated folder that held a deleted recording once it is empty (rmdir never removes content)."""
@@ -623,12 +508,8 @@ class App:
             pass
 
     def delete_note(self, note_id):
-        """Delete a recording everywhere: audio, transcript and summary on this computer, and the file on the
-        Pocket (at its next connection if it is not connected now). Returns whether the Pocket file is gone."""
+        """Delete a recording everywhere: audio, transcript and summary on this computer."""
         note = self.get_note(note_id)
-        rel = note.get("source")
-        if rel:
-            self.store.ignore(rel, size=note.get("size"), mtime=note.get("mtime"))  # never imported again; also the memo of the Pocket file still to erase
         audio = note.get("audio")
         if audio and Path(audio).is_file():
             try:
@@ -640,8 +521,6 @@ class App:
         snapshot = self.jobs.snapshot()
         if snapshot.get("running") and snapshot.get("id") == note_id:
             speech.abort()  # it was being transcribed: stop at once, nothing of it is kept
-        self.purge_pocket()
-        return not rel or rel not in self.store.ignored()
 
 
 def make_handler(app):
@@ -881,19 +760,6 @@ def make_handler(app):
                 except jobs.Busy:
                     raise ApiError(409, "busy")
                 return self._json(202, {"ok": True})
-            if method == "POST" and path == "/api/vault/create":
-                trusted = app.vault_create(body.get("password"), body.get("trust", True), body.get("auto", False))
-                return self._json(202, {"ok": True, "trusted": trusted})
-            if method == "POST" and path == "/api/vault/unlock":
-                trusted = app.vault_unlock(body.get("password"), body.get("trust", False))
-                return self._json(202, {"ok": True, "trusted": trusted})
-            if method == "POST" and path == "/api/vault/secure":
-                app._vault_target()
-                app.secure_now()
-                return self._json(202, {"ok": True})
-            if method == "POST" and path == "/api/vault/forget":
-                app.vault_forget()
-                return self._json(200, {"ok": True})
             if method == "POST" and path == "/api/privacy/check":
                 try:
                     app.jobs.start_privacy()
@@ -1251,7 +1117,8 @@ def make_handler(app):
                 getattr(app.jobs, action)(note_id)
                 return self._json(200, {"ok": True})
             if method == "POST" and action == "delete":
-                return self._json(200, {"ok": True, "pocket": app.delete_note(note_id)})
+                app.delete_note(note_id)
+                return self._json(200, {"ok": True})
             raise ApiError(404, "not_found")
 
     return Handler

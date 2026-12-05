@@ -16,8 +16,8 @@ def actions(built):
     return [line[2] for line in built["lines"] if line[2]]
 
 
-BASE = {"job": {"running": False, "errors": []}, "pocket": {"connected": False, "new": 0}, "totals": {"waiting": 0, "done": 5},
-        "lock": {"enabled": False}, "privacy": {"ok": True, "when": "2026-10-30T06:00:12"}, "battery": {}, "settings": {"ui": "fr"}}
+BASE = {"job": {"running": False, "errors": []}, "totals": {"waiting": 0, "done": 5},
+        "lock": {"enabled": False}, "privacy": {"ok": True, "when": "2026-10-30T06:00:12"}, "settings": {"ui": "fr"}}
 
 
 def state(**changes):
@@ -63,24 +63,25 @@ class ModelTest(unittest.TestCase):
         self.assertEqual(js.count("menubarHint:"), 2)  # French and English
         self.assertIn("t.menubarLabel, t.menubarHint", js)  # the tile carries it as its tip
 
-    def test_the_pocket_and_what_can_be_imported(self):
-        built = menubar.model(state(pocket={"connected": True, "new": 3}, battery={"level": 78}), "fr")
-        self.assertIn("Pocket connectée · 78 %", texts(built))
-        self.assertIn("Importer 3 enregistrements", texts(built))
+    def test_what_can_be_processed(self):
+        built = menubar.model(state(totals={"waiting": 3}), "fr")
+        self.assertIn("Traiter 3 enregistrements", texts(built))
         self.assertIn("import", actions(built))
-        one = menubar.model(state(pocket={"connected": True, "new": 1}), "en")
-        self.assertIn("Import 1 recording", texts(one))
+        one = menubar.model(state(totals={"waiting": 1}), "en")
+        self.assertIn("Process 1 recording", texts(one))
+        none = menubar.model(state(), "en")
+        self.assertNotIn("import", actions(none))  # nothing waiting: no process action
 
     def test_a_job_shows_its_step_and_can_be_cancelled(self):
-        built = menubar.model(state(job={"running": True, "step": "transcribing", "done": 1, "total": 3}, pocket={"connected": True, "new": 2}), "fr")
+        built = menubar.model(state(job={"running": True, "step": "transcribing", "done": 1, "total": 3}, totals={"waiting": 2}), "fr")
         self.assertEqual(built["icon"], "work")
         self.assertIn("Transcription · 2 sur 3", texts(built))
         self.assertIn("cancel", actions(built))
-        self.assertNotIn("import", actions(built))  # no second import over the first
+        self.assertNotIn("import", actions(built))  # no process action while a job is already running
 
     def test_waiting_recordings_and_the_lock(self):
         built = menubar.model(state(totals={"waiting": 4}, lock={"enabled": True, "locked": False}), "en")
-        self.assertIn("4 waiting", texts(built))
+        self.assertIn("Process 4 recordings", texts(built))
         self.assertIn("lock", actions(built))
         locked = menubar.model(None, "fr", locked=True)
         self.assertEqual((locked["icon"], texts(locked)), ("locked", ["Cairn · Verrouillé", "Déverrouiller Cairn", "Quitter"]))

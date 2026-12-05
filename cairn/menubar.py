@@ -20,19 +20,19 @@ from . import config
 TEXT = {
     "fr": {
         "open": "Ouvrir Cairn", "unlock": "Déverrouiller Cairn", "locked": "Verrouillé", "lock": "Verrouiller", "quit": "Quitter",
-        "pocket": "Pocket connectée", "import": "Importer {n} enregistrement", "imports": "Importer {n} enregistrements", "cancel": "Annuler",
-        "waiting": "{n} en attente", "private": "Rien n’a quitté ce Mac", "check": "Vérification de confidentialité à refaire", "away": "Cairn ne répond pas",
+        "process": "Traiter {n} enregistrement", "processes": "Traiter {n} enregistrements", "cancel": "Annuler",
+        "private": "Rien n’a quitté ce Mac", "check": "Vérification de confidentialité à refaire", "away": "Cairn ne répond pas",
         "of": "{a} sur {b}", "ready": "{n} note prête", "readys": "{n} notes prêtes",
-        "steps": {"copying": "Copie", "transcribing": "Transcription", "diarizing": "Interlocuteurs", "summarizing": "Rédaction", "sealing": "Chiffrement",
-                  "opening": "Déchiffrement", "indexing": "Indexation", "securing": "Pocket", "privacy": "Vérification"},
+        "steps": {"transcribing": "Transcription", "diarizing": "Interlocuteurs", "summarizing": "Rédaction", "sealing": "Chiffrement",
+                  "opening": "Déchiffrement", "indexing": "Indexation", "privacy": "Vérification"},
     },
     "en": {
         "open": "Open Cairn", "unlock": "Unlock Cairn", "locked": "Locked", "lock": "Lock", "quit": "Quit",
-        "pocket": "Pocket connected", "import": "Import {n} recording", "imports": "Import {n} recordings", "cancel": "Cancel",
-        "waiting": "{n} waiting", "private": "Nothing left this Mac", "check": "Privacy check due", "away": "Cairn is not answering",
+        "process": "Process {n} recording", "processes": "Process {n} recordings", "cancel": "Cancel",
+        "private": "Nothing left this Mac", "check": "Privacy check due", "away": "Cairn is not answering",
         "of": "{a} of {b}", "ready": "{n} note ready", "readys": "{n} notes ready",
-        "steps": {"copying": "Copying", "transcribing": "Transcribing", "diarizing": "Speakers", "summarizing": "Writing", "sealing": "Encrypting",
-                  "opening": "Decrypting", "indexing": "Indexing", "securing": "Pocket", "privacy": "Checking"},
+        "steps": {"transcribing": "Transcribing", "diarizing": "Speakers", "summarizing": "Writing", "sealing": "Encrypting",
+                  "opening": "Decrypting", "indexing": "Indexing", "privacy": "Checking"},
     },
 }
 
@@ -68,16 +68,9 @@ def _build(state, lang, locked, away):
     if locked:
         return {"icon": "locked", "lines": [("title", "Cairn · " + t["locked"], None), ("action", t["unlock"], "open"), ("separator", "", None), ("action", t["quit"], "quit")]}
     job = state.get("job") or {}
-    pocket = state.get("pocket") or {}
     totals = state.get("totals") or {}
     lock = state.get("lock") or {}
     lines = [("title", "Cairn", None), ("action", t["open"], "open")]
-    if pocket.get("connected"):
-        level = (state.get("battery") or {}).get("level")
-        lines.append(("text", t["pocket"] + (" · %d %%" % level if isinstance(level, (int, float)) else ""), None))
-        fresh = int(pocket.get("new") or 0)
-        if fresh and not job.get("running"):
-            lines.append(("action", (t["imports"] if fresh > 1 else t["import"]).format(n=fresh), "import"))
     if job.get("running"):
         step = t["steps"].get(job.get("step") or "", "")
         total, done = int(job.get("total") or 0), int(job.get("done") or 0)
@@ -86,7 +79,8 @@ def _build(state, lang, locked, away):
             lines.append(("text", step + count, None))
         lines.append(("action", t["cancel"], "cancel"))
     elif int(totals.get("waiting") or 0):
-        lines.append(("text", t["waiting"].format(n=int(totals["waiting"])), None))
+        waiting = int(totals["waiting"])
+        lines.append(("action", (t["processes"] if waiting > 1 else t["process"]).format(n=waiting), "import"))
     lines.append(("separator", "", None))
     if lock.get("enabled") and not lock.get("locked"):
         lines.append(("action", t["lock"], "lock"))
@@ -107,7 +101,7 @@ def finished(before, after, lang="en"):
     was, now = (before or {}).get("job") or {}, (after or {}).get("job") or {}
     if not was.get("running") or now.get("running") or now.get("errors"):
         return None
-    if was.get("kind") not in ("import", "queue", "process", "sync"):
+    if was.get("kind") not in ("import", "queue", "process"):
         return None
     done = int(((after or {}).get("totals") or {}).get("done") or 0) - int(((before or {}).get("totals") or {}).get("done") or 0)
     if done <= 0:

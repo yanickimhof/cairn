@@ -1,4 +1,4 @@
-"""Privacy mode: the audio is erased from this computer once the note is finished; the Pocket is left alone."""
+"""Privacy mode: the audio is erased from this computer once the note is finished."""
 import tempfile
 import unittest
 from pathlib import Path
@@ -35,7 +35,7 @@ class PrivacyModeTest(unittest.TestCase):
 
     def test_audio_is_shredded_removed_and_flagged(self):
         note = {"id": "n1", "audio": str(self.audio)}
-        with mock.patch.object(jobs.pocket, "shred") as shred:
+        with mock.patch.object(jobs.upload, "shred") as shred:
             self.runner._drop_audio(note)
         shred.assert_called_once_with(self.audio, 3000)
         self.assertFalse(self.audio.exists())

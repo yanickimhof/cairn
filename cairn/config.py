@@ -17,7 +17,7 @@ LOOPBACK = re.compile(r"127\.0\.0\.1:\d{2,5}")
 DEFAULT_LLM = "qwen3:4b"
 LEVELS = ("short", "mid", "full")
 LANGS = ("fr", "en")
-DEFAULT_SETTINGS = {"ui": None, "audio_dir": None, "llm": None, "speech": None, "autocheck": True, "autoimport": True, "autoprocess": False, "pocket_key": None, "diarize": False, "diarize_device": "auto", "vocabulary": [], "templates": [], "template_default": "", "tags_suggest": False, "pocket_secure_auto": False, "vocab_ignored": [], "embed": None, "voices": False, "hf_token": None, "setup_done": False, "menubar": True, "audio_keep": True, "mcp": False}
+DEFAULT_SETTINGS = {"ui": None, "audio_dir": None, "llm": None, "speech": None, "autocheck": True, "autoprocess": False, "diarize": False, "diarize_device": "auto", "vocabulary": [], "templates": [], "template_default": "", "tags_suggest": False, "vocab_ignored": [], "embed": None, "voices": False, "hf_token": None, "setup_done": False, "menubar": True, "audio_keep": True, "mcp": False}
 
 _lock = threading.RLock()
 
@@ -36,7 +36,7 @@ class Locked(Exception):
 
 
 _codec = None  # set by lock.py while Cairn is unlocked: it seals and opens what read_json and write_json handle
-NEVER_SEALED = ("config.json", "lock.json", "privacy-check.json", "vault-index.json")
+NEVER_SEALED = ("config.json", "lock.json", "privacy-check.json")
 
 
 _plain_writes = False  # while the lock is being turned off: what is written from now on stays plain, so nothing is sealed behind the pass
@@ -161,8 +161,7 @@ def load_settings():
 def public_settings(settings):
     """The settings as the page needs them: a secret is shown as set or not, never in full."""
     shown = dict(settings)
-    for key in ("hf_token", "pocket_key"):
-        shown[key] = True if shown.get(key) else None
+    shown["hf_token"] = True if shown.get("hf_token") else None
     return shown
 
 
@@ -173,7 +172,7 @@ def save_settings(patch):
         for key, value in patch.items():
             if key == "ui" and value in LANGS:
                 current["ui"] = value
-            elif key in ("autocheck", "autoimport", "autoprocess", "tags_suggest", "pocket_secure_auto", "voices", "setup_done", "menubar", "audio_keep", "mcp") and isinstance(value, bool):
+            elif key in ("autocheck", "autoprocess", "tags_suggest", "voices", "setup_done", "menubar", "audio_keep", "mcp") and isinstance(value, bool):
                 current[key] = value
             elif key == "llm" and value in catalog.LLM_IDS:
                 current["llm"] = value
@@ -214,15 +213,6 @@ def save_settings(patch):
                     current["hf_token"] = value.strip()
                 else:
                     raise ValueError("Invalid Hugging Face token.")
-            elif key == "pocket_key":
-                # the person's own Pocket BLE session key (captured by them, with their own tools), used only to
-                # read firmware/state/storage over an authenticated connection. Empty clears it. Never logged.
-                if value in (None, ""):
-                    current["pocket_key"] = None
-                elif isinstance(value, str) and len(value.strip()) == 16 and value.strip().isprintable() and not any(c.isspace() for c in value.strip()):
-                    current["pocket_key"] = value.strip()
-                else:
-                    raise ValueError("The Pocket session key must be exactly 16 characters.")
             else:
                 raise ValueError("Invalid setting: %s" % key)
         write_json(home() / "settings.json", current)

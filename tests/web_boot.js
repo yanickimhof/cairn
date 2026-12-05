@@ -264,50 +264,12 @@ const tipOf = (key) => { const m = page.innerHTML.match(new RegExp('data-a="cycl
   click({ "data-a": "pickCancel" });
   await settle();
 
-  // the Pocket vault: the ring tells the state, the panel asks for what is needed
   const typeInto = (id, value) => (listeners.input || []).forEach((fn) => fn({ target: { id, value } }));
-  const setVault = async (state, connected) => {
-    fx.state.pocket = Object.assign({}, fx.state.pocket, { connected, vault: Object.assign({ available: true, plain: 0, sealed: 0, locked: 0, trusted: false }, { state }) });
-    timers.splice(0).forEach((fn) => fn());
-    await settle();
-  };
-  await setVault("none", true);
-  check(page.innerHTML.indexOf('class="secbtn risk') !== -1, "an unprotected Pocket shows an orange shield");
-  check(page.innerHTML.indexOf('id="vPass"') === -1, "the vault panel is closed at first");
-  click({ "data-a": "vault" });
-  await settle();
-  check(page.innerHTML.indexOf('id="vPass"') !== -1 && page.innerHTML.indexOf('id="vPass2"') !== -1 && page.innerHTML.indexOf('data-a="vaultCreate"') !== -1, "the panel asks for a password and its confirmation");
-  typeInto("vPass", "a long passphrase"); typeInto("vPass2", "something else");
-  const before = calls.length;
-  click({ "data-a": "vaultCreate" });
-  await settle();
-  check(calls.slice(before).every((c) => c.indexOf("/api/vault/create") === -1), "two different passwords are never sent");
-  typeInto("vPass2", "a long passphrase");
-  click({ "data-a": "vaultCreate" });
-  await settle();
-  check(calls.indexOf("POST /api/vault/create") !== -1, "matching passwords create the vault");
-  check(page.innerHTML.indexOf('id="vPass"') === -1, "the panel closes once the vault is created");
-  await setVault("partial", true);
-  check(page.innerHTML.indexOf('class="secbtn risk') !== -1, "a Pocket with plain recordings keeps the orange shield");
-  await setVault("locked", true);
-  check(page.innerHTML.indexOf('class="secbtn lock') !== -1, "a locked Pocket shows an orange shield");
-  click({ "data-a": "vault" });
-  await settle();
-  check(page.innerHTML.indexOf('data-a="vaultUnlock"') !== -1 && page.innerHTML.indexOf('id="vPass2"') === -1, "a locked Pocket asks for the password only");
-  click({ "data-a": "vault" });
-  await settle();
-  await setVault("secured", true);
-  check(page.innerHTML.indexOf('class="secbtn ok') !== -1, "a secured Pocket shows a green shield");
-  await setVault("secured", false);
-  check(page.innerHTML.indexOf('class="secbtn idle') !== -1, "without the Pocket the shield is neutral");
-  fx.state.pocket.vault.available = false;
+
+  // the header: search, language, tasks, settings, about; the language is one button that switches
   timers.splice(0).forEach((fn) => fn());
   await settle();
-  check(page.innerHTML.indexOf('class="secbtn idle') !== -1, "without the encryption library the shield stays, grey, and says so");
-
-  // the header: the vault, then search, language, tasks, settings, about; the language is one button that switches
-  await setVault("none", true);
-  const order = ['class="secbtn', 'data-a="find"', 'data-a="ui"', 'data-a="tasksToggle"', 'data-a="settings"', 'data-a="about"'].map((n) => page.innerHTML.indexOf(n));
+  const order = ['data-a="find"', 'data-a="ui"', 'data-a="tasksToggle"', 'data-a="settings"', 'data-a="about"'].map((n) => page.innerHTML.indexOf(n));
   check(order.every((at, i) => at !== -1 && (i === 0 || at > order[i - 1])), "the header icons come in the agreed order: " + order.join(","));
   check((page.innerHTML.match(/data-a="ui"/g) || []).length === 1, "the language is a single button, not a pair");
   check(page.innerHTML.indexOf('class="seg s34"') === -1, "no language toggle left");
@@ -321,7 +283,7 @@ const tipOf = (key) => { const m = page.innerHTML.match(new RegExp('data-a="cycl
   click({ "data-a": "tile", "data-v": "vocab" });
   await settle();
   check(page.innerHTML.indexOf('data-a="vcToggle"') !== -1 && page.innerHTML.indexOf('class="cnt">1<') !== -1, "the settings show the names to check with a badge");
-  const rowOrder = ['data-a="autoimport"', 'data-a="autoprocess"', 'data-a="tagsSuggest"', 'data-a="autocheck"', 'data-a="vocabAsk"'].map((n) => page.innerHTML.indexOf(n));
+  const rowOrder = ['data-a="autoprocess"', 'data-a="tagsSuggest"', 'data-a="autocheck"', 'data-a="vocabAsk"'].map((n) => page.innerHTML.indexOf(n));
   check(rowOrder.every((at, i) => at !== -1 && (i === 0 || at > rowOrder[i - 1])), "the settings come in the agreed order: " + rowOrder.join(","));
   click({ "data-a": "vcToggle" });
   await settle();
