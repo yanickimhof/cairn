@@ -198,6 +198,7 @@
     okGreen: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8 12.5 2.8 2.8L16 9.5"></path></svg>',
     plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1D1D1F" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>',
     chev: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C7C7CC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg>',
+    plusW: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>',
     trash: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C4271B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M9 7V4h6v3"></path><path d="M6 7l1 13h10l1-13"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>',
     x: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D1D1F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>',
     checkW: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>',
@@ -1212,7 +1213,6 @@
     var other = ui() === "fr" ? "en" : "fr";
     h += '<div class="row" style="gap:2px">';
     if (st.lock && st.lock.enabled) { h += '<button type="button" class="ib plain" data-a="lockNow"' + tip(t.lockNow) + ">" + I.lock + "</button>"; }
-    h += '<button type="button" class="ib plain" data-a="addFiles"' + tip(t.addFiles) + ">" + I.addFile + "</button>";
     h += '<button type="button" class="ib plain' + bg(S.findOpen) + '" data-a="find"' + tip(t.find) + ">" + I.search + "</button>";
     h += '<button type="button" class="ib plain langbtn" data-a="ui" data-v="' + other + '" data-tip="' + esc(t.uiLang + colon() + ui().toUpperCase() + " → " + other.toUpperCase()) + '" aria-label="' + esc(ui().toUpperCase() + ", " + t.uiLang) + '">' + esc(ui().toUpperCase()) + "</button>";
     h += '<button type="button" class="ib plain' + bg(S.tasksOpen) + '" data-a="tasksToggle"' + tip(t.tasks) + ">" + I.tasks + "</button>";
@@ -1225,12 +1225,13 @@
     if (S.aboutOpen) { h += viewAbout(t); }
     if (S.setupOpen) { h += viewSetup(t); }
     if (S.upload) { h += '<div class="upl" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + S.upload.pct + '"' + tip(t.uploading.replace("{name}", S.upload.name)) + '><i style="width:' + S.upload.pct + '%"></i></div>'; }
-    h += '<div class="side"><div class="hero"><div class="ring"' + (job.running ? tip(stepText(job, t)) : "") + '><svg class="arc" width="156" height="156" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#E5E5EA" stroke-width="3"></circle>' +
-      '<circle cx="50" cy="50" r="46" fill="none" stroke="#3368A0" stroke-width="3" stroke-linecap="round" stroke-dasharray="' + (ring * 289).toFixed(1) + ' 289" transform="rotate(-90 50 50)"></circle></svg>';
-    h += '<button type="button" class="import' + (job.running ? " busy" : "") + '" data-a="import"' + (canImport ? "" : " disabled") + tip(t.importHint) + ">" + I.downBig + "</button>";
     var todo = st.totals.waiting || 0;
-    if (todo > 0) { h += '<span class="badge"' + tip(t.queueTip.replace("{n}", todo)) + ">" + todo + "</span>"; }
-    h += "</div></div>";
+    h += '<div class="side"><div class="primary"><button type="button" class="pbtn" data-a="addFiles"' + tip(t.addFiles) + ">" + I.plusW + "<span>" + esc(t.addFiles) + "</span></button></div>";
+    if (todo > 0 || job.running) {
+      h += '<div class="queue"><span class="qtext"' + (job.running ? tip(stepText(job, t)) : "") + ">" + esc(job.running ? stepText(job, t) : t.queueTip.replace("{n}", todo)) + "</span>" +
+        (job.running ? '<span class="pbar"><span style="width:' + (ring * 100).toFixed(0) + '%"></span></span>' : "") +
+        '<button type="button" class="ib sm blue' + (job.running ? " busy" : "") + '" data-a="import"' + (canImport ? "" : " disabled") + tip(t.importHint) + ">" + I.refreshW + "</button></div>";
+    }
     if (!st.ollama) { h += '<div class="err">' + esc(t.modelDown) + "</div>"; }
     h += "</div>";
     if (S.pickMode && !S.hidden) {
