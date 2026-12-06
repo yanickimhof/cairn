@@ -46,6 +46,8 @@ jobs:
           test -x "$RUNNER_TEMP/cairn-dmg/Install Cairn.app/Contents/MacOS/install-cairn"
           cmp install.sh "$RUNNER_TEMP/cairn-dmg/Install Cairn.app/Contents/Resources/install.sh"
           test -f "$RUNNER_TEMP/cairn-dmg/Read me first.txt"
+          # the progress window script must be present and must compile (catches AppleScript syntax errors)
+          osacompile -o "$RUNNER_TEMP/progress-check.scpt" "$RUNNER_TEMP/cairn-dmg/Install Cairn.app/Contents/Resources/progress.applescript"
           codesign --verify --deep --strict "$RUNNER_TEMP/cairn-dmg/Install Cairn.app"
           grep -q "$(sed -n 's/^VERSION = "\(.*\)"/\1/p' cairn/config.py)" "$RUNNER_TEMP/cairn-dmg/Install Cairn.app/Contents/Info.plist"
           hdiutil detach "$RUNNER_TEMP/cairn-dmg"

@@ -3,7 +3,8 @@
 #
 #   scripts/build-dmg.sh [output folder, default dist]
 #
-# The app only opens Terminal and runs install.sh of this release, so there is one installer for every way of installing.
+# The app shows a native progress window and runs install.sh of this release in the background
+# (no Terminal window), so there is one installer for every way of installing.
 # It is signed ad hoc (no Apple developer certificate), which is why the note explains "Open Anyway".
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

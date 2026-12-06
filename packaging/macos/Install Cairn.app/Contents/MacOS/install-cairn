@@ -1,25 +1,52 @@
 #!/bin/bash
-# Install Cairn: opens Terminal and runs the installer of this release, which asks which models to install.
-# If Cairn is already there, it offers to open it or to update it.
+# Install Cairn: shows a native progress window and runs the installer of this release in the
+# background (no Terminal window). If Cairn is already there, it offers to open it or update it.
 set -u
 RES="$(cd "$(dirname "$0")/../Resources" && pwd)"
 
 if [ -x "$HOME/Cairn/bin/cairn" ]; then
   choice="$(osascript -e 'button returned of (display dialog "Cairn is already installed on this Mac." buttons {"Cancel", "Update", "Open Cairn"} default button "Open Cairn" with title "Cairn")' 2>/dev/null)" || exit 0
   if [ "$choice" = "Open Cairn" ]; then exec "$HOME/Cairn/bin/cairn" service open; fi
+  if [ "$choice" = "Update" ]; then PROFILE="keep"; fi
 fi
 
-dir="$(mktemp -d)"
-cmd="$dir/Install Cairn.command"
-# shellcheck disable=SC2016  # the single quotes are meant: these lines are written as they are into the command file
-{
-  echo '#!/bin/bash'
-  echo 'clear'
-  echo 'echo "Installing Cairn. Everything goes in the Cairn folder of your home folder, with no administrator rights."'
-  printf 'bash %q\n' "$RES/install.sh"
-  echo 'status=$?'
-  echo 'echo'
-  echo 'if [ "$status" -eq 0 ]; then echo "You can close this window."; else echo "The installation stopped, see above. You can close this window and open Install Cairn again."; fi'
-} >"$cmd"
-chmod 700 "$cmd"
-open -a Terminal "$cmd"
+# First install: offer the same light/standard/high choice as the Terminal installer used to,
+# but as a native dialog. The advised profile is marked, based on this Mac's memory and free disk space.
+if [ -z "${PROFILE:-}" ]; then
+  RAM_GB=0
+  MEM="$(sysctl -n hw.memsize 2>/dev/null)" && [ -n "$MEM" ] && RAM_GB=$((MEM / 1073741824))
+  advised="Light (about 2.5 GB)"
+  [ "$RAM_GB" -ge 16 ] && advised="Standard (about 6.0 GB)"
+  [ "$RAM_GB" -ge 32 ] && advised="High (about 12.0 GB)"
+  pick="$(osascript -e "
+    set adv to \"$advised\"
+    set opts to {\"Light (about 2.5 GB)\", \"Standard (about 6.0 GB)\", \"High (about 12.0 GB)\"}
+    set result to (choose from list opts with title \"Cairn\" with prompt \"This Mac has ${RAM_GB} GB of memory. Choose the models to install (you can change them later in Settings):\" default items {adv} without multiple selections allowed)
+    if result is false then error number -128
+    return item 1 of result
+  " 2>/dev/null)" || exit 0
+  case "$pick" in
+    "Light"*) PROFILE="light" ;;
+    "Standard"*) PROFILE="standard" ;;
+    "High"*) PROFILE="high" ;;
+    *) PROFILE="light" ;;
+  esac
+fi
+
+LOG="$(mktemp "${TMPDIR:-/tmp}/cairn-install.XXXXXX")"
+: >"$LOG"
+if [ "$PROFILE" = "keep" ]; then
+  # Update: no model choice to pass on, install.sh keeps what is already installed by itself
+  # (CAIRN_TTY=/dev/null means it cannot ask, and a previous install is on disk).
+  CAIRN_TTY=/dev/null bash "$RES/install.sh" >"$LOG" 2>&1 &
+else
+  CAIRN_PROFILE="$PROFILE" CAIRN_TTY=/dev/null bash "$RES/install.sh" >"$LOG" 2>&1 &
+fi
+PID=$!
+
+RESULT="$(osascript "$RES/progress.applescript" "$LOG" "$PID" 2>>"$LOG")"
+
+if [ "$RESULT" != "0" ]; then
+  osascript -e "display dialog \"The installation stopped. Open Install Cairn again, or see the log for details:\n$LOG\" buttons {\"OK\"} default button \"OK\" with title \"Cairn\" with icon caution" >/dev/null 2>&1
+  exit 1
+fi

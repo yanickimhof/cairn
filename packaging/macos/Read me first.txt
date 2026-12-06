@@ -1,6 +1,7 @@
 Cairn: your Pocket, your computer, your data.
 
-1. Double-click "Install Cairn". A Terminal window opens and asks which models to install; press Enter to take the advised ones.
+1. Double-click "Install Cairn". A small window shows progress while everything is installed
+   (first time: pick Light, Standard or High; the advised choice is already selected).
 2. When it is done, Cairn opens in your browser. Next time, open Cairn from the Cairn folder in your home folder.
 
 If macOS says it cannot check "Install Cairn":

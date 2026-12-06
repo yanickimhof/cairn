@@ -1,8 +1,8 @@
-"""The macOS installer app that goes in the disk image: it must open Terminal on the installer of its own release."""
+"""The macOS installer app that goes in the disk image: it must show a native progress window and run
+the installer of its own release, with no Terminal window."""
 import os
 import plistlib
 import shutil
-import stat
 import subprocess
 import tempfile
 import unittest
@@ -13,6 +13,26 @@ from cairn import config
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "packaging" / "macos" / "Install Cairn.app"
 SCRIPT = APP / "Contents" / "MacOS" / "install-cairn"
+PROGRESS_SCRIPT = APP / "Contents" / "Resources" / "progress.applescript"
+
+# A fake osascript, since the real one only exists on macOS: it answers the three calls install-cairn
+# makes (the already-installed dialog, the profile-choice list, and the progress window) and logs every
+# call it received, so a test can check what was asked and what was shown.
+OSASCRIPT_STUB = '''#!/bin/bash
+echo "$@" >> "$OSASCRIPT_LOG"
+if [ "$1" = "-e" ]; then
+  case "$2" in
+    *"already installed"*) echo "${OSASCRIPT_DIALOG_CHOICE:-Open Cairn}" ;;
+    *"choose from list"*) echo "${OSASCRIPT_PROFILE_CHOICE:-Light (about 2.5 GB)}" ;;
+    *) echo "" ;;
+  esac
+  exit 0
+fi
+# a call on the progress script: $1=script path, $2=install log, $3=the installer's process id
+pid="$3"
+while kill -0 "$pid" 2>/dev/null; do sleep 0.05; done
+if grep -q "Error:" "$2" 2>/dev/null; then echo "1"; else echo "0"; fi
+'''
 
 
 class BundleTest(unittest.TestCase):
@@ -27,6 +47,10 @@ class BundleTest(unittest.TestCase):
             done = subprocess.run(["bash", "-n", str(path)], capture_output=True, text=True, check=False)
             self.assertEqual(done.returncode, 0, done.stderr)
 
+    def test_the_progress_window_script_is_bundled(self):
+        self.assertTrue(PROGRESS_SCRIPT.is_file())
+        self.assertIn("progress total steps", PROGRESS_SCRIPT.read_text())
+
     def test_the_note_explains_how_to_open_it(self):
         note = (ROOT / "packaging" / "macos" / "Read me first.txt").read_text()
         self.assertIn("Open Anyway", note)
@@ -39,7 +63,7 @@ class BundleTest(unittest.TestCase):
 
 
 class LaunchTest(unittest.TestCase):
-    """Run the app's script with a stand-in for `open` and a fake installer, in a temporary home."""
+    """Run the app's script with a stand-in for `osascript` and a fake installer, in a temporary home."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -49,40 +73,77 @@ class LaunchTest(unittest.TestCase):
         self.app = base / "Install Cairn.app"          # a name with a space, like the real one
         shutil.copytree(APP, self.app)
         resources = self.app / "Contents" / "Resources"
-        resources.mkdir()
-        (resources / "install.sh").write_text('#!/bin/bash\necho "fake installer ran"\n')
+        resources.mkdir(exist_ok=True)
+        (resources / "install.sh").write_text('#!/bin/bash\necho "==> fake step"\necho "fake installer ran"\n')
         self.bin = base / "bin"
         self.bin.mkdir()
-        self.log = base / "open.log"
-        stub = self.bin / "open"
-        stub.write_text('#!/bin/bash\necho "$@" >> "%s"\n' % self.log)
+        self.osascript_log = base / "osascript.log"
+        stub = self.bin / "osascript"
+        stub.write_text(OSASCRIPT_STUB)
         stub.chmod(0o755)
-        self.env = dict(os.environ, HOME=str(self.home), PATH=str(self.bin) + os.pathsep + os.environ["PATH"], TMPDIR=str(base))
+        self.env = dict(
+            os.environ, HOME=str(self.home), TMPDIR=str(base),
+            PATH=str(self.bin) + os.pathsep + os.environ["PATH"],
+            OSASCRIPT_LOG=str(self.osascript_log),
+        )
 
     def tearDown(self):
         self.tmp.cleanup()
 
-    def run_app(self):
-        return subprocess.run([str(self.app / "Contents" / "MacOS" / "install-cairn")], capture_output=True, text=True, env=self.env, check=False)
+    def run_app(self, profile_choice=None, dialog_choice=None):
+        env = dict(self.env)
+        if profile_choice is not None:
+            env["OSASCRIPT_PROFILE_CHOICE"] = profile_choice
+        if dialog_choice is not None:
+            env["OSASCRIPT_DIALOG_CHOICE"] = dialog_choice
+        return subprocess.run([str(self.app / "Contents" / "MacOS" / "install-cairn")], capture_output=True, text=True, env=env, check=False)
 
-    def test_a_first_launch_opens_terminal_on_a_command_that_runs_the_installer(self):
+    def install_log_text(self):
+        logs = list(Path(self.tmp.name).glob("cairn-install*"))
+        self.assertEqual(len(logs), 1, logs)
+        return logs[0].read_text()
+
+    def test_a_first_launch_runs_the_installer_with_a_progress_window_and_no_terminal(self):
         done = self.run_app()
         self.assertEqual(done.returncode, 0, done.stderr)
-        opened = self.log.read_text().strip()
-        self.assertTrue(opened.startswith("-a Terminal "), opened)
-        command = Path(opened[len("-a Terminal "):])
-        self.assertTrue(command.is_file())
-        self.assertTrue(command.stat().st_mode & stat.S_IXUSR)
-        ran = subprocess.run(["bash", str(command)], capture_output=True, text=True, env=self.env, check=False)
-        self.assertIn("fake installer ran", ran.stdout)
-        self.assertIn("You can close this window", ran.stdout)
+        self.assertIn("fake installer ran", self.install_log_text())
+        calls = self.osascript_log.read_text()
+        self.assertIn("progress.applescript", calls)
+        self.assertNotIn("Terminal", calls)  # no Terminal window is opened any more
+
+    def test_the_profile_chosen_in_the_dialog_is_passed_to_the_installer(self):
+        (self.app / "Contents" / "Resources" / "install.sh").write_text(
+            '#!/bin/bash\necho "==> fake step"\necho "CAIRN_PROFILE=$CAIRN_PROFILE"\n'
+        )
+        self.run_app(profile_choice="Standard (about 6.0 GB)")
+        self.assertIn("CAIRN_PROFILE=standard", self.install_log_text())
+
+    def test_already_installed_offers_to_open_or_update(self):
+        (self.home / "Cairn" / "bin").mkdir(parents=True)
+        cairn_bin = self.home / "Cairn" / "bin" / "cairn"
+        cairn_bin.write_text('#!/bin/bash\necho "opened: $*" >> "%s"\n' % (Path(self.tmp.name) / "opened.log"))
+        cairn_bin.chmod(0o755)
+        self.run_app(dialog_choice="Open Cairn")
+        opened = (Path(self.tmp.name) / "opened.log").read_text()
+        self.assertIn("service open", opened)
+
+    def test_already_installed_can_be_updated_without_a_model_choice(self):
+        (self.home / "Cairn" / "bin").mkdir(parents=True)
+        (self.home / "Cairn" / "bin" / "cairn").write_text("#!/bin/bash\nexit 0\n")
+        (self.home / "Cairn" / "bin" / "cairn").chmod(0o755)
+        (self.app / "Contents" / "Resources" / "install.sh").write_text(
+            '#!/bin/bash\necho "==> fake step"\necho "CAIRN_PROFILE=${CAIRN_PROFILE:-unset}"\n'
+        )
+        self.run_app(dialog_choice="Update")
+        self.assertIn("CAIRN_PROFILE=unset", self.install_log_text())  # update: install.sh decides by itself
+        calls = self.osascript_log.read_text()
+        self.assertNotIn("choose from list", calls)  # no model choice is asked again
 
     def test_a_failing_installer_says_so(self):
-        (self.app / "Contents" / "Resources" / "install.sh").write_text("#!/bin/bash\nexit 3\n")
-        self.run_app()
-        command = Path(self.log.read_text().strip()[len("-a Terminal "):])
-        ran = subprocess.run(["bash", str(command)], capture_output=True, text=True, env=self.env, check=False)
-        self.assertIn("The installation stopped", ran.stdout)
+        (self.app / "Contents" / "Resources" / "install.sh").write_text("#!/bin/bash\necho 'Error: boom' >&2\nexit 3\n")
+        done = self.run_app()
+        self.assertEqual(done.returncode, 1, done.stderr)
+        self.assertIn("installation stopped", self.osascript_log.read_text())
 
 
 if __name__ == "__main__":
