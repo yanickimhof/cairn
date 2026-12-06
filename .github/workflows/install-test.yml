@@ -32,6 +32,16 @@ jobs:
           pip install shellcheck-py bandit cryptography
           shellcheck install.sh scripts/build-dmg.sh "packaging/macos/Install Cairn.app/Contents/MacOS/install-cairn"
           bandit -q -ll -r cairn scripts
+      - name: PowerShell syntax (parsed, not run: Windows-only scripts)
+        shell: pwsh
+        run: |
+          $files = @('install.ps1', 'scripts/build-exe.ps1', 'packaging/windows/install-gui.ps1')
+          foreach ($f in $files) {
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$null, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) { Write-Host ($errors -join "`n"); throw "$f does not parse" }
+          }
+          Write-Host "All PowerShell scripts parse cleanly."
       - name: Unit and application tests (stub speech engine and stub model server)
         run: python -m unittest discover -s tests -v
       - name: Interface script syntax

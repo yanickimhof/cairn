@@ -1,0 +1,55 @@
+name: exe
+
+# Builds Cairn-Setup.exe (a small installer, with install.ps1 of this release embedded in it) and
+# checks it. For a published release, or when started by hand with a tag, the exe is attached to it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and attach (for example v0.8.0)"
+        required: true
+  release:
+    types: [published]
+  push:
+    paths:
+      - packaging/windows/**
+      - scripts/build-exe.ps1
+      - install.ps1
+      - .github/workflows/exe.yml
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag || github.ref }}
+      - name: Build the installer
+        shell: pwsh
+        run: ./scripts/build-exe.ps1 dist
+      - name: Check the installer (exists, version, checksum)
+        shell: pwsh
+        run: |
+          $exe = "dist/Cairn-Setup.exe"
+          if (-not (Test-Path $exe)) { throw "Cairn-Setup.exe was not built" }
+          $info = (Get-Item $exe).VersionInfo
+          $version = (Select-String -Path cairn/config.py -Pattern 'VERSION = "([^"]+)"').Matches[0].Groups[1].Value
+          if ($info.ProductVersion -notmatch [regex]::Escape($version)) { throw "Embedded version ($($info.ProductVersion)) does not match cairn/config.py ($version)" }
+          Push-Location dist
+          $check = Get-Content Cairn-Setup.exe.sha256
+          $parts = $check -split '\s+\*?'
+          if ((Get-FileHash Cairn-Setup.exe -Algorithm SHA256).Hash.ToLower() -ne $parts[0]) { throw "Checksum mismatch" }
+          Pop-Location
+      - name: Attach to the release
+        if: ${{ env.TAG != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "$env:TAG" dist/Cairn-Setup.exe dist/Cairn-Setup.exe.sha256 --clobber
