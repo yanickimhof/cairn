@@ -87,7 +87,7 @@
       privAuto: "Contrôle automatique", privOk: "aucune connexion vers l’extérieur", privBad: "connexions détectées, voir docs/PRIVACY.md", privNone: "en attente", autoCheck: "Vérifier les mises à jour", autoHint: "Une requête à GitHub par jour", autoProcess: "Traiter automatiquement", autoProcessHint: "Transcrit et résume les enregistrements en attente sans attendre votre clic. Stop met en pause.", queueTip: "{n} en attente de traitement",
       processNow: "Traiter maintenant", skipIt: "Ignorer", skipped: "Ignoré", putBack: "Remettre dans la file", stopJob: "Arrêter",
       steps: { indexing: "Indexation pour la recherche", transcribing: "Transcription", diarizing: "Identification des interlocuteurs", summarizing: "Rédaction de la note", sealing: "Chiffrement des données", opening: "Déchiffrement des données", privacy: "Vérification de la confidentialité" },
-      none: "Aucun enregistrement.", tldr: "En bref", actions: "Actions", points: "Points clés", noSpeech: "Aucune parole détectée.",
+      none: "Aucun enregistrement.", recent: "Récent", tldr: "En bref", actions: "Actions", points: "Points clés", noSpeech: "Aucune parole détectée.",
       months: ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."], error: "Erreur : "
     },
     en: {
@@ -166,7 +166,7 @@
       privAuto: "Automatic check", privOk: "no connection to the outside", privBad: "connections detected, see docs/PRIVACY.md", privNone: "pending", autoCheck: "Check for updates", autoHint: "One request to GitHub per day", autoProcess: "Process automatically", autoProcessHint: "Transcribes and summarizes waiting recordings without waiting for your click. Stop pauses it.", queueTip: "{n} waiting to be processed",
       processNow: "Process now", skipIt: "Skip", skipped: "Skipped", putBack: "Put back in the queue", stopJob: "Stop",
       steps: { indexing: "Indexing for search", transcribing: "Transcribing", diarizing: "Identifying speakers", summarizing: "Writing the note", sealing: "Encrypting the data", opening: "Decrypting the data", privacy: "Checking privacy" },
-      none: "No recordings.", tldr: "TL;DR", actions: "Actions", points: "Key points", noSpeech: "No speech detected.",
+      none: "No recordings.", recent: "Recent", tldr: "TL;DR", actions: "Actions", points: "Key points", noSpeech: "No speech detected.",
       months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], error: "Error: "
     }
   };
@@ -197,6 +197,7 @@
     hf: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="13" height="10" rx="3"></rect><rect x="8" y="10" width="13" height="10" rx="3"></rect></svg>',
     okGreen: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8 12.5 2.8 2.8L16 9.5"></path></svg>',
     plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1D1D1F" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>',
+    chev: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C7C7CC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg>',
     trash: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C4271B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M9 7V4h6v3"></path><path d="M6 7l1 13h10l1-13"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>',
     x: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D1D1F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>',
     checkW: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>',
@@ -451,9 +452,12 @@
 
   function tileBtn(t, o) {
     var tt = o.full + (o.toggle ? " · " + (o.on ? t.on : t.off) : "") + (o.hint ? "\n" + o.hint : "");
-    return '<div class="tl"><button type="button" class="tile' + (o.on ? " on" : "") + '" data-a="' + o.a + '"' + (o.v != null ? ' data-v="' + o.v + '"' : "") +
-      (o.toggle ? ' aria-pressed="' + !!o.on + '"' : ' aria-expanded="' + !!o.on + '"') + tip(tt) + ">" + o.icon + (o.dot ? '<span class="tdot' + (o.dot === "warn" ? " hot" : "") + '"></span>' : "") +
-      "</button><span>" + esc(o.label) + "</span></div>";
+    var label = o.toggle ? o.full : o.label;
+    var value = (!o.toggle && o.full && o.full !== o.label) ? '<span class="sval">' + esc(o.full) + "</span>" : "";
+    var dot = o.dot ? '<span class="tdot' + (o.dot === "warn" ? " hot" : "") + '"></span>' : "";
+    var right = o.toggle ? '<span class="tsw' + (o.on ? " on" : "") + '" aria-hidden="true"></span>' : dot + I.chev;
+    return '<button type="button" class="tl" data-a="' + o.a + '"' + (o.v != null ? ' data-v="' + o.v + '"' : "") +
+      (o.toggle ? ' aria-pressed="' + !!o.on + '"' : ' aria-expanded="' + !!o.on + '"') + tip(tt) + '><span class="tllabel">' + esc(label) + "</span>" + value + right + "</button>";
   }
   function toggleTile(t, a, on, icon, label, full, hint) {
     return tileBtn(t, { a: a, v: on ? "0" : "1", on: on, toggle: true, icon: icon, label: label, full: full, hint: hint });
@@ -488,10 +492,10 @@
     adv += openTile(t, "hf", !!S.hfEdit, TI.key, t.lblToken, s.hf_token ? t.hfTokenOn : t.hfTokenNone, t.hfTokenHint) +
       toggleTile(t, "mcpToggle", s.mcp === true, TI.link, t.lblMcp, t.mcpLabel, t.mcpHint) +
       openTile(t, "models", !!S.modelsOpen, TI.cpu, t.lblModels, t.models, t.modelsHint);
-    var h = '<div class="card panel"><div class="grp first">' + esc(t.grpAuto) + '</div><div class="tiles">' + auto + '</div>' +
-      '<div class="grp">' + esc(t.grpPrivacy) + '</div><div class="tiles">' + privacy + '</div>' +
-      '<div class="grp">' + esc(t.grpContent) + '</div><div class="tiles">' + content + '</div>' +
-      '<div class="grp">' + esc(t.grpAdvanced) + '</div><div class="tiles">' + adv + "</div>";
+    var h = '<div class="sgrid"><div class="scol"><div class="grp first">' + esc(t.grpAuto) + '</div><div class="tiles">' + auto + '</div>' +
+      '<div class="grp">' + esc(t.grpPrivacy) + '</div><div class="tiles">' + privacy + "</div></div>" +
+      '<div class="scol"><div class="grp first">' + esc(t.grpContent) + '</div><div class="tiles">' + content + '</div>' +
+      '<div class="grp">' + esc(t.grpAdvanced) + '</div><div class="tiles">' + adv + "</div></div></div>";
     var d = "";
     if (S.lockPanel || S.lockPhrase) { d += viewLockSettings(t, st); }
     if (S.vocabPanel) {
@@ -526,7 +530,7 @@
         '<button type="button" class="ib blue" data-a="folderSave"' + tip(t.saveName) + ">" + I.checkW + "</button></div>";
     }
     if (S.modelsOpen) { d += viewModels(t); }
-    return h + (d ? '<div class="spanel">' + d + "</div>" : "") + "</div>";
+    return h + (d ? '<div class="card panel spanel">' + d + "</div>" : "");
   }
 
   function fmtSize(bytes) {
@@ -760,6 +764,12 @@
     if (job.running && job.id === n.id) { return I.busy; }
     return n.status === "skipped" ? I.skip : I.wait;
   }
+  function statusClass(n, job) {
+    if (n.status === "done") { return "done"; }
+    if (n.status === "error") { return "error"; }
+    if (job.running && job.id === n.id) { return "busy"; }
+    return n.status === "skipped" ? "skip" : "wait";
+  }
 
   // Closed row: fidelity of the finished note (colored), the speech engine's confidence in the raw
   // transcript (neutral), and the passages worth checking (only when there are some).
@@ -874,7 +884,7 @@
     var notes = (st.notes || []).filter(function (n) {
       return !S.tagFilter || tagsOf(n).some(function (x) { return x.toLowerCase() === S.tagFilter.toLowerCase(); });
     });
-    if (!notes.length) { return '<div class="card" style="padding:22px;text-align:center"><span class="small">' + esc(t.none) + "</span></div>"; }
+    if (!notes.length) { return '<div class="empty"><span class="emptyIcon">' + I.addFile + '</span><span class="small">' + esc(t.none) + "</span></div>"; }
     return '<div class="list">' + notes.map(function (n) {
       var done = n.status === "done", running = st.job.running && st.job.id === n.id;
       var main = done ? n.title : fmtDate(n.date) || n.id;
@@ -884,7 +894,7 @@
       var subTip = done ? (n.mixed ? t.mixedHint : t.dateDur) : (running ? "" : t.durHint);
       var bar = running ? (st.job.pct != null ? '<span class="pbar"><span style="width:' + st.job.pct + '%"></span></span>' : (st.job.step ? '<span class="pbar ind"><span></span></span>' : "")) : "";
       var picking = S.pickMode;
-      return '<div class="item"><button type="button" class="rowbtn" data-a="' + (picking ? "pickTog" : "row") + '" data-id="' + esc(n.id) + '" aria-expanded="' + open + '"' + tip(rowTip) + '><span class="st">' + (picking && done ? (S.pick[n.id] ? I.done : I.circle) : statusIcon(n, st.job)) +
+      return '<div class="item"><button type="button" class="rowbtn" data-a="' + (picking ? "pickTog" : "row") + '" data-id="' + esc(n.id) + '" aria-expanded="' + open + '"' + tip(rowTip) + '><span class="st st-' + (picking && done ? (S.pick[n.id] ? "done" : "pick") : statusClass(n, st.job)) + '">' + (picking && done ? (S.pick[n.id] ? I.done : I.circle) : statusIcon(n, st.job)) +
         '</span><span class="mid"><span class="main">' + esc(main) + '</span><span class="sub"' + tip(subTip) + ">" + esc(sub) + "</span>" +
         (tagsOf(n).length || (n.tag_suggestions || []).length ? '<span class="tagline">' + tagsOf(n).map(function (x) { return "#" + esc(x); }).join(" ") +
           ((n.tag_suggestions || []).length ? ' <span class="sug">' + (n.tag_suggestions || []).map(function (x) { return "+#" + esc(x); }).join(" ") + "</span>" : "") + "</span>" : "") + bar + "</span>" + (done ? scorePills(n, t) : "") + "</button>" +
@@ -1228,7 +1238,7 @@
       h += '<div class="card pickbar"><span class="text">' + esc(t.pickCount.replace("{n}", chosen)) + '</span><div class="row gap8"><input id="pickTagInput" type="text" class="dinput" maxlength="30" style="width:96px" placeholder="' + esc(t.pickTagPlaceholder) + '" aria-label="' + esc(t.tagHint) + '" value="' + esc(S.pickTag) + '"><button type="button" class="ib sm" data-a="pickTagGo"' + (chosen && S.pickTag.trim() ? "" : " disabled") + tip(t.tagHint) + ">" + I.tag + "</button>" + '<button type="button" class="ib sm" data-a="pickAll"' + tip(t.pickAll) + ">" + I.tasks +
         '</button><button type="button" class="ib sm" data-a="pickCancel"' + tip(t.pickCancel) + ">" + I.x + '</button><button type="button" class="ib sm blue" data-a="pickGo"' + (chosen ? "" : " disabled") + tip(t.pickGo) + ">" + I.checkW + "</button></div></div>";
     }
-    h += S.hidden ? veil(t) : (S.pickMode ? "" : viewTagFilter(t)) + viewList(t, st);
+    h += S.hidden ? veil(t) : (S.pickMode ? "" : viewTagFilter(t)) + (!S.pickMode && !S.tagFilter && (st.notes || []).length ? '<div class="grp first">' + esc(t.recent) + "</div>" : "") + viewList(t, st);
     h += '<footer class="foot"><b>Cairn</b> · ' + esc(t.tagline) + "</footer>";
     return h + "</main>";
   }

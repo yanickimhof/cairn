@@ -183,7 +183,7 @@ const tipOf = (key) => { const m = page.innerHTML.match(new RegExp('data-a="cycl
   click({ "data-a": "tile", "data-v": "vocab" });
   await settle();
   check(page.innerHTML.indexOf('data-a="vocabAll"') !== -1 && page.innerHTML.indexOf('data-a="vocabRangeToggle"') !== -1 && page.innerHTML.indexOf('id="vFrom"') === -1, "the vocabulary offers to update the notes with icons");
-  check((page.innerHTML.match(/class="tile/g) || []).length >= 10 && page.innerHTML.indexOf('class="seg s38"') === -1, "the settings are tiles, no Off and On rows");
+  check((page.innerHTML.match(/class="tl"/g) || []).length >= 10 && page.innerHTML.indexOf('class="seg s38"') === -1, "the settings are a grouped row list, no Off and On segmented rows");
   click({ "data-a": "tile", "data-v": "tpl" });
   await settle();
   check(page.innerHTML.indexOf('data-a="vocabAll"') === -1 && page.innerHTML.indexOf('aria-expanded="true"') !== -1, "one panel at a time: opening the templates closes the vocabulary");
