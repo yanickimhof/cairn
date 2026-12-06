@@ -1,5 +1,22 @@
 # Release notes
 
+## 0.9
+
+**No more Pocket over USB.**
+Pocket dropped USB sync from its own app, so Cairn no longer looks for a Pocket drive: drop any audio file on the page, or use Add audio files, and it is processed the same as before. The battery indicator, the Pocket session key and the Secure my Pocket vault are gone with it; none of them had anything left to talk to.
+
+**A cleaner look.**
+The import button is a plain bar instead of a ring, and the Home screen, empty state, note summaries and Settings carry the same quieter design throughout.
+
+**A real installer, at last.**
+Cairn.dmg and the new Cairn-Setup.exe for Windows open a small window with a progress bar, no Terminal and no console: pick a memory profile and watch it install.
+
+**Two lighter speech models.**
+Whisper medium and small join large-v3(-turbo) for an older Mac or PC.
+
+**Quietly more secure.**
+An optional key file for a second factor next to the password, read-only MCP access for your own local tools, a privacy mode that removes the audio from this computer once the note is written (keeping it on the Pocket), and start at login you can turn off. Every open Dependabot alert is fixed too: all 180 traced back to one pinned dependency, filelock, now current.
+
 ## 0.8
 
 **An install that fits your Mac.**

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import catalog, templates, vocab
 
-VERSION = "0.8.0"
+VERSION = "0.9.0"
 REPO = "yanickimhof/cairn"
 REFERRAL_URL = "https://referral.heypocketai.com/refer/39179caf?source=desktop_qr"
 AUDIO_EXT = (".mp3", ".wav", ".m4a", ".opus", ".ogg", ".flac")

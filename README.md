@@ -21,7 +21,7 @@ Cairn turns your Pocket recordings into structured notes: transcribed, analysed 
 
 Every feature, step by step: [Guide](docs/GUIDE.md). What changed in each version: [Release notes](docs/RELEASE-NOTES.md).
 
-> **Status: v0.8.0.** Runs in your browser, offline. Tested end to end on macOS (Apple silicon). Windows is checked in CI, not yet on real hardware. Intel Mac and Linux are untested.
+> **Status: v0.9.0.** Runs in your browser, offline. Tested end to end on macOS (Apple silicon). Windows is checked in CI, not yet on real hardware. Intel Mac and Linux are untested.
 
 ## Install
 
@@ -32,7 +32,7 @@ Cairn installs in one folder of your home folder (`~/Cairn`): no administrator r
 **macOS, one command.**
 
 ```
-curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/yanickimhof/cairn/v0.8.0/install.sh | bash
+curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/yanickimhof/cairn/v0.9.0/install.sh | bash
 ```
 
 The installer reads your Mac and advises a set of models; Enter takes the advised one.
@@ -45,7 +45,7 @@ The installer reads your Mac and advises a set of models; Enter takes the advise
 
 **From a clone.** `git clone https://github.com/yanickimhof/cairn.git`, then `bash install.sh` (`.\install.ps1` on Windows). `git pull` and the same command update Cairn.
 
-**Windows.** `irm https://raw.githubusercontent.com/yanickimhof/cairn/v0.8.0/install.ps1 | iex` installs the Light models; change them later in **Settings, Models**.
+**Windows.** `irm https://raw.githubusercontent.com/yanickimhof/cairn/v0.9.0/install.ps1 | iex` installs the Light models; change them later in **Settings, Models**.
 
 Requirements, options, update and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md).
 
