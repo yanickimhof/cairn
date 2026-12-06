@@ -8,7 +8,7 @@ Cairn turns your Pocket recordings into structured notes: transcribed, analysed 
 
 ## What it does
 
-- **Capture.** Plug in your Pocket and every recording is copied and verified, or drop any audio file on the page. A password locks what stays on the Pocket; a lock seals notes and recordings on this computer.
+- **Capture.** Drop any audio file on the page, from a Pocket or anywhere else: it is copied and verified. A lock seals notes and recordings on this computer.
 - **Understand.** Whisper writes every word locally. Voices are named once and recognised in every note. Each note has a title, summary, decisions, actions and key points, in your own template, with a fidelity score.
 - **Find and fix.** Search every word of every note, or ask a question and get the answer with its source. Tap a time stamp, hear the passage, fix the word. Tags replace folders.
 - **Act.** All actions from all notes in one list, by person. The follow-up email is already written. Export to Markdown, HTML, text or email.
@@ -52,11 +52,11 @@ Requirements, options, update and troubleshooting: [docs/INSTALL.md](docs/INSTAL
 ## Use it
 
 1. Open `~/Cairn/Cairn.app` (macOS), the Start menu shortcut or `Cairn.cmd` (Windows), or run `~/Cairn/bin/cairn`. A page opens, served only by your computer.
-2. Connect your Pocket ([one-time setup](docs/INSTALL.md#set-up-your-pocket-once)) or drop audio files on the page. Recordings are listed as waiting; you decide what to process.
+2. Drop audio files on the page, or use the **Add audio files** button ([getting recordings off a Pocket](docs/INSTALL.md#getting-recordings-off-your-pocket)). Recordings are listed as waiting; you decide what to process.
 3. Press the central button, or tap a recording. Cairn transcribes with Whisper, then titles and summarises with a local Qwen model, in the language and level of detail you choose.
 4. Each note shows its fidelity to the transcript and the speech engine's confidence, and highlights passages worth checking. Rename, tag, export, or write the follow-up email.
 5. The magnifier searches every note; press Enter to ask a question instead. The checklist icon gathers all your actions.
-6. Deleting a recording removes it from the Pocket and from your computer, for good.
+6. Deleting a recording removes it from your computer, for good.
 
 ## Sovereign by design
 

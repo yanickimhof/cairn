@@ -2,17 +2,7 @@
 
 ## Importing and processing
 
-- **Import:** as soon as the Pocket is connected, Cairn copies and verifies the new recordings and lists them as waiting. Nothing is transcribed until you decide. This can be turned off in Settings (**Import on connect**, on by default).
-- **Pocket battery (macOS):** when a Pocket is on and in range, a small battery appears next to the Local badge: green from 50 %, orange from 20 %, red below, with a bolt while the Pocket is plugged in and not full (it does not publish its real charging state, so this follows the USB connection). The exact level is in its tooltip. Nothing is shown when the Pocket cannot be read, and there is no setting. Cairn only reads the level the Pocket publishes over Bluetooth: no pairing, no command, nothing leaves your computer. The Pocket accepts one Bluetooth connection at a time, so nothing shows while the Pocket app on your phone is connected to it (closing the app is not enough: switch the phone to airplane mode, or turn its Bluetooth off). macOS asks for Bluetooth access the first time.
-
-### Pocket status (macOS, optional)
-
-The battery above needs nothing from you. If you also want to see the Pocket's **firmware version**, **device state** and **storage used**, Settings has an optional Pocket session key (the Bluetooth icon, below the voice and people rows) that unlocks this: a plus to add one, a green check once it is set (hover it for the details), a warning if it is rejected.
-
-- **What the key is:** a 16-character key the Pocket's own vendor app uses to authenticate itself over Bluetooth. Cairn does not capture it, does not know how to, and will not try to: you obtain your own key yourself, with your own tools, outside Cairn (for example with the open-source [pocket-libre](https://github.com/shahcolate/pocket-libre) project, which documents how). Cairn only accepts a key you paste in, 16 characters, nothing more.
-- **What Cairn does with it:** once set, Cairn sends your key once per reading, then exactly three documented read commands (firmware, device state, storage). Nothing else, ever: no clock is set, no Wi-Fi command is sent, no other command exists in this code path. You can check this yourself; `cairn/pocket_status_worker.py` is short and has no write command in it.
-- **Where it lives:** the key stays in your local `settings.json`, like every other setting. It is never logged, never sent anywhere, and clearing the field in Settings removes it for good.
-- **If it stops working:** the Pocket accepts one Bluetooth connection at a time, same as the battery above. A key that firmware update has invalidated, or one that never matched your device, will show as "rejected" rather than silently guessing.
+- **Import:** drop audio files anywhere on the page, or use the icon at the top, and they are added to the queue as soon as they are copied and checked. Nothing is transcribed until you decide. Pocket's own app no longer syncs recordings to a computer (it dropped USB sync, "Web Sync", in its last firmware update), so this manual import is the only way a recording reaches Cairn today; move or AirDrop the file off the Pocket first.
 
 ### Speaker identification (diarization, optional)
 
@@ -34,17 +24,6 @@ Off by default. Settings has the Hugging Face token (above the voice and people 
 - **Progress:** the central ring and the status line show the step (transcribing, identifying speakers, writing the note), and the recording being processed has its own blue progress line, with a percentage when one is known. On a long recording the note is written in several parts, so the percentage moves in steps and is smoothed in between.
 - **Stop:** interrupts the current job at once, speaker identification included.
 - **If something fails:** a recording is tried again by itself, up to three attempts in all, after 5 then 10 minutes, and a transcript or speaker pass already made is never redone. Before any long job Cairn checks that the summary model answers, so a missing or incompatible model shows within seconds. A speech engine that stops moving for five minutes is cut off. On macOS the computer stays awake while a job runs. The note shows the reason, and **Process** tries it again.
-
-## Securing the Pocket
-
-The shield with a padlock, between the battery and the search, encrypts the recordings on the Pocket with a password, so that nobody who plugs it into another computer can read them. The shield, between the battery and the search, tells the state: orange while some recordings are readable or when the Pocket is locked on this computer, green once all are protected, grey when it is not connected. Hover it for the details.
-
-- **First time:** with the Pocket connected, tap the shield, choose a password (10 characters or more, a long phrase is better), confirm it, and tap the check. Cairn copies what is new, checks each copy, then encrypts the recordings on the Pocket one by one. Imports and notes carry on as usual meanwhile.
-- **Trust this computer:** the key is kept in the system keychain, so recordings are decrypted by themselves each time the Pocket is connected. Without it, the password is asked once per session.
-- **Each time the Pocket is connected:** **Secure the Pocket on connection** (in the panel and in Settings) copies and encrypts new recordings as soon as the Pocket is plugged in. Without it, tap the shield after recording.
-- **On another computer with Cairn:** the shield is orange. Tap it, type the password, and the recordings come in. Tick **Trust this computer** only for your own.
-- **Forget the password here:** the trash in the panel removes the key from this computer's keychain.
-- **Keep in mind:** a recording made since the last connection is readable on the Pocket until Cairn next sees it, and a lost password means the recordings left on the Pocket are lost. Those already in Cairn are safe. Details: [PRIVACY](PRIVACY.md).
 
 ## Tags
 
@@ -104,11 +83,11 @@ Both scores appear in the exports (Markdown, HTML, copy). Secure mode hides the 
 
 ## Audio files
 
-The icon at the top, or a drop anywhere on the page, adds `.wav`, `.mp3`, `.m4a`, `.opus`, `.ogg` and `.flac` files, with or without a Pocket. A file is checked by its first bytes, not by its name; the same recording added twice is kept once. Files go to `Audio/Imported` and wait like Pocket recordings. Deleting one of these notes never touches a Pocket.
+The icon at the top, or a drop anywhere on the page, adds `.wav`, `.mp3`, `.m4a`, `.opus`, `.ogg` and `.flac` files. A file is checked by its first bytes, not by its name; the same recording added twice is kept once. Files go to `Audio/Imported` and wait to be processed.
 
 ## First steps
 
-On a first launch with no note, and from **About**, a list shows what Cairn needs: the speech model, the model server and notes model, ffmpeg, memory, disk space and the Pocket, and which model profile (Light, Standard or High) suits this computer next to the one in use. Each missing item says what to do. The Pocket is advisory: with no Pocket, add audio files. A drive that looks like a Pocket but shows no recordings usually means USB Mode (Web Sync) is off.
+On a first launch with no note, and from **About**, a list shows what Cairn needs: the speech model, the model server and notes model, ffmpeg, memory and disk space, and which model profile (Light, Standard or High) suits this computer next to the one in use. Each missing item says what to do. Add audio files to get started.
 
 ## Lock and encryption
 
@@ -134,7 +113,7 @@ Place a text next to a file (`talk.m4a.ref.txt`) and its difference from that te
 
 ## Deleting
 
-The trash icon on a note deletes it for good, on the Pocket and on this computer: the file on the Pocket, and the audio, transcript and summary here. Cairn never reaches the Pocket cloud account or its apps: a recording kept there is yours to delete there. If the Pocket is not connected, its file is erased the next time it is. Exports already saved in `~/Cairn/Exports` are not touched. The Pocket has no protection of its own, which is why deleting there matters.
+The trash icon on a note deletes it for good: the audio, transcript and summary here. Exports already saved in `~/Cairn/Exports` are not touched. Cairn never reaches your Pocket, its app or its cloud account; delete the recording there yourself if you want it gone from the device too.
 
 ## Models
 

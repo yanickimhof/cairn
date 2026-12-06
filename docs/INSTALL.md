@@ -1,6 +1,6 @@
 # Install
 
-Three ways to install, the same installer: the disk image `Cairn.dmg` of the [latest release](https://github.com/yanickimhof/cairn/releases/latest) (macOS: double-click Install Cairn, then follow the guided questions in Terminal; it is not notarized, so macOS asks once, see "Read me first" in the image), the command in the [README](../README.md), or `bash install.sh` (`.\install.ps1` on Windows) from a clone of the repository. It detects your system, installs everything in the Cairn folder of your home folder, then runs a self test. No administrator rights, nothing to install beforehand.
+Four ways to install, the same installer underneath: the disk image `Cairn.dmg` of the [latest release](https://github.com/yanickimhof/cairn/releases/latest) (macOS: double-click **Install Cairn**, choose a profile in the window that opens and watch its progress bar; no Terminal involved. Not notarized, so macOS asks once, see "Read me first" in the image), the Windows installer `Cairn-Setup.exe` from the same release (same progress window, no console), the command in the [README](../README.md), or `bash install.sh` (`.\install.ps1` on Windows) from a clone of the repository. It detects your system, installs everything in the Cairn folder of your home folder, then runs a self test. No administrator rights, nothing to install beforehand.
 
 ## Requirements
 
@@ -11,19 +11,13 @@ Three ways to install, the same installer: the disk image `Cairn.dmg` of the [la
 | Disk space | 12 GB free | 20 GB free (High profile: 18 GB at least) |
 | System | macOS 14, Windows 10 22H2 | Latest version |
 | Internet | Installation only: about 4.8 GB (Mac, Light), 7.5 GB (Standard), 13 GB (High), 7 GB (Windows); about 2.5 GB less if Ollama and the Qwen3 model are already installed (estimates) | |
-| Pocket (optional) | A USB-C **data** cable | Audio files can be added without a Pocket |
+| Pocket (optional) | A way to get its recordings onto this computer (AirDrop, a cable, cloud sync) | A Pocket is not required: any audio file can be dropped on the page |
 
 No graphics card needed. Everything works offline once installed.
 
-## Set up your Pocket (once)
+## Getting recordings off your Pocket
 
-In the Pocket mobile app, open the device settings, then:
-
-1. Turn **on** USB Mode (Pocket Web Sync). It is off by default, and the USB-C port then only charges.
-2. Turn **off** every automatic or cloud sync option (auto-sync, Wi-Fi or online sync, cloud backup and the like). Otherwise the Pocket sends recordings to Pocket's online service on its own, and the phone app then removes them from the drive, so Cairn never sees them. Option names vary between app versions.
-3. Connect the Pocket with a USB-C **data** cable. A drive named `Pocket` appears, and the dot in Cairn turns green. If no drive appears, see [troubleshooting](#troubleshooting). Close the Pocket desktop app if you use it, so that only one program reads the device.
-
-You need neither the Pocket desktop app nor a Pocket account on the computer.
+Pocket removed USB sync ("Web Sync") in its last firmware update, so a cable no longer puts recordings on a drive Cairn can read. Get the audio files onto this computer by whatever route the Pocket app now offers (AirDrop, its own export, a cloud folder), then drop them on the Cairn page or use the **Add audio files** button. Turn off any automatic cloud sync on the Pocket app first if you want to keep a local copy yourself; otherwise it may remove recordings from the phone once they are synced.
 
 ## Choosing your models (macOS)
 
@@ -57,7 +51,7 @@ Set before the command.
 | `CAIRN_NO_OPEN=1` | macOS: do not open the app in the browser when the install is done |
 | `CAIRN_FRESH=1` | macOS: rebuild the Python environment even if it is up to date |
 
-In a script, in CI or without a keyboard, nothing is asked: an update keeps what is installed and a first install gets the Light models. An existing Ollama and its models are reused. The encryption library for the Pocket vault (`cryptography`, `keyring`) is part of the default install.
+In a script, in CI or without a keyboard, nothing is asked: an update keeps what is installed and a first install gets the Light models. An existing Ollama and its models are reused.
 
 ### A second copy, next to the one you use
 
@@ -72,15 +66,14 @@ Nothing is registered, so nothing starts by itself. Cairn listens on port 8731, 
 
 ## Update
 
-Cairn looks for a new version once a day (switch in **Settings, Check for updates**) and puts a dot on the info icon when one exists. To update, run the install command again (from a clone: `git pull`, then `bash install.sh`): it replaces the Cairn files, keeps your notes, settings and models, and offers to keep the models you have. The Python environment is kept when nothing in it changes (the pinned lists are compared), a model that is already there is not downloaded again, and the end of the install says what was kept. If the language model is slow to answer the self test, a warning explains why (often another model held in memory) and the install goes on. If speaker identification was installed, it is put back from its own hashed list. The version it replaces stays in `~/Cairn/src.previous`, in case you need to go back. If you secured a Pocket, macOS may ask once to let the new copy of Python use the keychain: allow it, or enter the Pocket password again.
+Cairn looks for a new version once a day (switch in **Settings, Check for updates**) and puts a dot on the info icon when one exists. To update, run the install command again (from a clone: `git pull`, then `bash install.sh`): it replaces the Cairn files, keeps your notes, settings and models, and offers to keep the models you have. The Python environment is kept when nothing in it changes (the pinned lists are compared), a model that is already there is not downloaded again, and the end of the install says what was kept. If the language model is slow to answer the self test, a warning explains why (often another model held in memory) and the install goes on. If speaker identification was installed, it is put back from its own hashed list. The version it replaces stays in `~/Cairn/src.previous`, in case you need to go back.
 
 ## Troubleshooting
 
 | Symptom | Answer |
 |---|---|
-| The Pocket drive does not appear | The Pocket must show up as an external drive (named `Pocket` in the Finder or File Explorer). That is done by the Pocket and your computer, before Cairn is involved: without the drive, Cairn cannot see the device. A blinking light without a drive means the computer has not detected it. In the Pocket mobile app, switch USB Mode (Web Sync) off, then on again, then unplug and replug the Pocket. This is also the fix when the Pocket is no longer recognized after you deleted or resynced recordings in the Pocket app. Also try a USB-C data cable, another port, without a hub |
-| Recordings are missing | Recordings already synced by the phone app are no longer on the drive: turn off automatic sync before you record |
-| The Pocket disconnects during import | USB mode can drop under load. Replug: Cairn copies file by file, verifies each copy and resumes |
+| An audio file is refused | Cairn only accepts `.wav`, `.mp3`, `.m4a`, `.opus`, `.ogg` and `.flac`; export or convert from the Pocket app in one of these |
+| Recordings are missing | A recording already synced to Pocket's cloud by the phone app may no longer be on the device to export: turn off automatic sync before you record, if you want a local copy too |
 | Ollama is blocked at launch | Allow it in your system security settings |
 | Downloads fail | Check that the network allows the sources listed in [SECURITY.md](../SECURITY.md) |
 | Not enough memory | Keep the default model (`qwen3:4b`) and close other large applications |
