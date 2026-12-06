@@ -20,7 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
-from . import ask, catalog, config, diarize, embed, jobs, llm, lock, menubar, models, netguard, notes, privacy, render, score, search, service, setup, speech, tags, templates, upload, vocab, vocabcheck, voices
+from . import ask, catalog, config, diarize, embed, jobs, llm, lock, mcp_setup, menubar, models, netguard, notes, privacy, render, score, search, service, setup, speech, tags, templates, upload, vocab, vocabcheck, voices
 
 WEB = Path(__file__).parent / "web"
 STATIC = {"/": "index.html", "/index.html": "index.html", "/app.js": "app.js", "/style.css": "style.css", "/favicon.svg": "favicon.svg",
@@ -876,6 +876,19 @@ def make_handler(app):
                 return self._ask(body)
             if method == "POST" and path == "/api/ask/warm":
                 return self._json(200, {"ok": True, "started": ask.warm()})
+            if method == "GET" and path == "/api/mcp/desktop":
+                binary, args = mcp_setup.command()
+                return self._json(200, {"state": mcp_setup.state(binary, args)})
+            if method == "POST" and path == "/api/mcp/desktop":
+                binary, args = mcp_setup.command()
+                try:
+                    if body.get("action") == "remove":
+                        mcp_setup.remove()
+                    else:
+                        mcp_setup.add(binary, args)
+                except (OSError, ValueError) as error:
+                    raise ApiError(400, str(error)[:200])
+                return self._json(200, {"state": mcp_setup.state(binary, args)})
             if method == "GET" and path == "/api/mcp/notes":
                 rows = app.store.slim()
                 since, tag = (query.get("since") or [""])[0][:10], (query.get("tag") or [""])[0][:40].casefold().lstrip("#")

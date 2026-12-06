@@ -268,6 +268,20 @@ class AppTest(unittest.TestCase):
         self.assertEqual(self.c.call("POST", "/api/settings", {"ui": "xx"})[0], 400)
         self.assertEqual(self.c.call("POST", "/api/settings", {"audio_dir": "relative/path"})[0], 400)
 
+    def test_07b_mcp_desktop(self):
+        import tempfile
+        from unittest import mock
+        from cairn import mcp_setup
+        with tempfile.TemporaryDirectory() as d:
+            with mock.patch.object(mcp_setup, "support_dir", return_value=Path(d)):
+                code, body = self.c.call("GET", "/api/mcp/desktop")
+                self.assertEqual((code, body["state"]), (200, "not_added"))
+                code, body = self.c.call("POST", "/api/mcp/desktop", {"action": "add"})
+                self.assertEqual((code, body["state"]), (200, "connected"))
+                self.assertTrue((Path(d) / "claude_desktop_config.json").exists())
+                code, body = self.c.call("POST", "/api/mcp/desktop", {"action": "remove"})
+                self.assertEqual((code, body["state"]), (200, "not_added"))
+
     def test_watcher_processes_the_queue_only_when_asked_and_not_after_a_stop(self):
         from types import SimpleNamespace
         from unittest import mock
