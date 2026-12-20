@@ -29,6 +29,11 @@
       pickCount: "{n} sélectionnée(s)", pickAll: "Tout sélectionner", pickGo: "Mettre à jour les notes choisies", pickCancel: "Annuler", vocabPlaceholder: "Un nom ou un terme par ligne", vocabSaved: "Vocabulaire enregistré", vocabFixes: "Corrections du vocabulaire",
       processedIn: "traité en", notInstalled: "Non installé", getIt: "Installer", refText: "Acheter un Pocket : 10 % de réduction", refNote: "Lien de parrainage facultatif. L’offre dépend uniquement de Pocket et peut changer.",
       models: "Modèles", modelsHint: "Choisir ou ajouter des modèles", modelsSpeech: "Transcription", modelsLlm: "Résumés", modelsDiar: "Identification des interlocuteurs",
+      pk: "Pocket", pkOff: "Non connecté", pkOn: "Connecté · {n} importé(s)", pkHelp: "Importez vos enregistrements Pocket dans Cairn. Dans l’app Pocket, ouvrez Réglages, Clés API, puis créez une clé en lecture seule et collez-la ici. Cairn la garde dans le Trousseau du Mac et ne l’envoie qu’à Pocket. Il lit l’audio et le retranscrit ici ; ce que Pocket a produit est conservé à part dans la note.",
+      pkKeyPh: "Clé Pocket (pk_…)", pkSaved: "Pocket est connecté", pkTestOk: "Connexion réussie · {n} enregistrement(s) chez Pocket", pkRemoved: "Clé retirée",
+      pkImportNow: "Importer maintenant", pkAuto: "Importer automatiquement les nouveaux enregistrements", pkAutoHint: "Cairn regarde toutes les dix minutes ce que Pocket a de nouveau. Seuls les enregistrements faits à partir de maintenant sont repris ; les anciens s’importent avec le bouton.", pkTest: "Tester la connexion", pkRemove: "Retirer la clé",
+      pkRunning: "Import en cours · {n}", pkResult: "Dernier import : {i} nouveau(x), {d} déjà présent(s)", pkNone: "Aucun import pour l’instant",
+      pkErr: { bad_key: "Pocket refuse cette clé. Vérifiez qu’elle est complète et active.", unreachable: "Pocket est injoignable pour le moment.", rate_limited: "Pocket demande de patienter. Réessayez dans quelques minutes.", unavailable: "Pocket ne répond pas correctement. Réessayez plus tard.", blocked: "Cairn bloque cette connexion.", no_key: "Aucune clé enregistrée.", unsupported: "Disponible sur Mac pour le moment.", no_audio: "Un enregistrement n’a pas d’audio exploitable.", busy: "Un import est déjà en cours." },
       hfToken: "Jeton Hugging Face", hfTokenHint: "Nécessaire une seule fois pour télécharger le modèle de diarisation (gratuit, compte Hugging Face requis ; il faut aussi accepter l’accès au modèle sur huggingface.co). Jamais utilisé ailleurs.",
       hfTokenNone: "Non configuré", hfTokenOn: "Configuré", hfTokenSaved: "Jeton enregistré", hfTokenCleared: "Jeton supprimé", hfTokenInvalid: "Jeton invalide",
       diarizeLabel: "Identifier les interlocuteurs", diarizeHint: "Ajoute qui parle dans le transcript et la note. Nécessite le modèle de diarisation (dans Modèles, ci-dessus). Tourne entièrement en local.",
@@ -108,6 +113,11 @@
       pickCount: "{n} selected", pickAll: "Select all", pickGo: "Update the chosen notes", pickCancel: "Cancel", vocabPlaceholder: "One name or term per line", vocabSaved: "Vocabulary saved", vocabFixes: "Vocabulary corrections",
       processedIn: "processed in", notInstalled: "Not installed", getIt: "Install", refText: "Get a Pocket: 10% off", refNote: "Optional referral link. The offer is set by Pocket alone and may change.",
       models: "Models", modelsHint: "Choose or add models", modelsSpeech: "Transcription", modelsLlm: "Summaries", modelsDiar: "Speaker identification",
+      pk: "Pocket", pkOff: "Not connected", pkOn: "Connected · {n} imported", pkHelp: "Bring your Pocket recordings into Cairn. In the Pocket app, open Settings, API keys, create a read-only key and paste it here. Cairn keeps it in the Mac keychain and sends it only to Pocket. It reads the audio and transcribes it again here; what Pocket made is kept apart in the note.",
+      pkKeyPh: "Pocket key (pk_…)", pkSaved: "Pocket is connected", pkTestOk: "Connection works · {n} recording(s) at Pocket", pkRemoved: "Key removed",
+      pkImportNow: "Import now", pkAuto: "Import new recordings automatically", pkAutoHint: "Cairn looks every ten minutes at what Pocket has that is new. Only recordings made from now on are taken; older ones are imported with the button.", pkTest: "Test the connection", pkRemove: "Remove the key",
+      pkRunning: "Importing · {n}", pkResult: "Last import: {i} new, {d} already here", pkNone: "Nothing imported yet",
+      pkErr: { bad_key: "Pocket refuses this key. Check that it is complete and active.", unreachable: "Pocket cannot be reached right now.", rate_limited: "Pocket asks to wait. Try again in a few minutes.", unavailable: "Pocket does not answer properly. Try again later.", blocked: "Cairn blocks this connection.", no_key: "No key saved.", unsupported: "Available on Mac for now.", no_audio: "A recording has no usable audio.", busy: "An import is already running." },
       hfToken: "Hugging Face token", hfTokenHint: "Needed once to download the diarization model (free, a Hugging Face account is required, and you must accept access to the model on huggingface.co). Never used anywhere else.",
       hfTokenNone: "Not configured", hfTokenOn: "Configured", hfTokenSaved: "Token saved", hfTokenCleared: "Token removed", hfTokenInvalid: "Invalid token",
       diarizeLabel: "Identify speakers", diarizeHint: "Adds who's speaking to the transcript and the note. Needs the diarization model, in Models above. Runs fully locally.",
@@ -229,7 +239,7 @@
   var S = {
     ui: null, hidden: true, settingsOpen: false, aboutOpen: false, open: null, edit: null, draft: "", exp: null,
     delConfirm: false, rr: "mid", rl: "en", sp: "auto", server: null, full: {}, about: null, upd: null,
-    folderEdit: false, folderDraft: "", wasRunning: false, hfEdit: false, hfDraft: "", pplOpen: false, ppl: null, pplEdit: null, pplDraft: "", pplShow: {}, confirmKey: null, segEdit: null, findSem: null, findSemQ: "", semTimer: null, vcOpen: false, vc: null, vcCount: -1, vcDraft: {}, vcCtx: {}, vocabEdit: false, vocabDraft: "", pickMode: false, pick: {}, vFrom: "", vTo: "", vRange: false, taskEdit: null, taskDel: null, tagEdit: null, tagDraft: "", tagFilter: "", pickTag: "", tplOpen: false, tplEdit: null, tplDel: null, findOpen: false, findQ: "", findRes: null, tasksOpen: false, tasks: null
+    folderEdit: false, folderDraft: "", wasRunning: false, hfEdit: false, hfDraft: "", pocketOpen: false, pocket: null, pkDraft: "", pplOpen: false, ppl: null, pplEdit: null, pplDraft: "", pplShow: {}, confirmKey: null, segEdit: null, findSem: null, findSemQ: "", semTimer: null, vcOpen: false, vc: null, vcCount: -1, vcDraft: {}, vcCtx: {}, vocabEdit: false, vocabDraft: "", pickMode: false, pick: {}, vFrom: "", vTo: "", vRange: false, taskEdit: null, taskDel: null, tagEdit: null, tagDraft: "", tagFilter: "", pickTag: "", tplOpen: false, tplEdit: null, tplDel: null, findOpen: false, findQ: "", findRes: null, tasksOpen: false, tasks: null
   };
   var lastView = "";
   var toastTimer = null;
@@ -504,6 +514,7 @@
     var content = openTile(t, "vocab", !!S.vocabPanel, TI.book, t.lblVocab, t.vocab + (terms.length ? " · " + terms.length : ""), t.vocabHint, (check || todo) ? "warn" : "") +
       openTile(t, "tpl", !!S.tplOpen, TI.doc, t.lblTpl, t.tplMine + (tpls.length ? " · " + tpls.length : ""), t.tplEditHint) +
       openTile(t, "ppl", !!S.pplOpen, TI.users, t.lblPeople, t.people, t.peopleHint) +
+      openTile(t, "pocket", !!S.pocketOpen, TI.link, t.pk, S.pocket ? (S.pocket.configured ? t.pkOn.replace("{n}", S.pocket.imported) : t.pkOff) : t.pk, t.pkHelp) +
       tileBtn(t, { a: "folder", on: false, icon: TI.folder, label: t.lblFolder, full: t.folderChange + " · " + shortPath(s.audio_dir), hint: t.folderHint });
     var adv = "";
     if (s.hf_token) {
@@ -545,6 +556,7 @@
     }
     if (S.tplOpen) { d += viewTemplates(t, st); }
     if (S.pplOpen) { d += viewPeople(t, st); }
+    if (S.pocketOpen) { d += viewPocket(t); }
     if (S.hfEdit) {
       d += '<div class="small" style="margin:0 0 8px">' + esc(t.hfTokenHint) + '</div><div class="name" style="margin:0 0 6px"><input id="hfInput" type="text" value="' + esc(S.hfDraft) + '" placeholder="hf_…" aria-label="' + esc(t.hfToken) + '">' +
         '<button type="button" class="ib blue" data-a="hfSave"' + tip(t.saveName) + ">" + I.checkW + "</button>" +
@@ -1468,6 +1480,33 @@
       .catch(function (e) { flash(T().error + (e.message === "busy" ? T().mBusy : e.message)); });
   }
 
+  function loadPocket() {
+    return api("GET", "/api/pocket").then(function (p) { S.pocket = p; render(); }).catch(function () { /* the panel keeps what it shows */ });
+  }
+
+  function pkMessage(t, code) { return (t.pkErr && t.pkErr[code]) || t.error + code; }
+
+  function viewPocket(t) {
+    var p = S.pocket, h = '<div class="small" style="margin:0 0 8px">' + esc(t.pkHelp) + "</div>";
+    if (!p) { return h; }
+    if (!p.supported) { return h + '<div class="small">' + esc(t.pkErr.unsupported) + "</div>"; }
+    if (!p.configured) {
+      return h + '<div class="name" style="margin:0 0 6px"><input id="pkInput" type="password" autocomplete="off" value="' + esc(S.pkDraft) + '" placeholder="' + esc(t.pkKeyPh) + '" aria-label="' + esc(t.pk) + '">' +
+        '<button type="button" class="ib blue" data-a="pkSave"' + tip(t.saveName) + ">" + I.checkW + "</button></div>";
+    }
+    var job = p.job, run = job && job.state === "running", line = "";
+    if (run) { line = t.pkRunning.replace("{n}", job.count || 0); }
+    else if (job && job.state === "error") { line = pkMessage(t, job.error); }
+    else if (job && job.state === "done") { line = t.pkResult.replace("{i}", job.imported || 0).replace("{d}", job.duplicates || 0); }
+    else if (p.last && !p.last.error) { line = t.pkResult.replace("{i}", p.last.imported || 0).replace("{d}", p.last.duplicates || 0); }
+    else { line = t.pkNone; }
+    return h + '<div class="setrow" style="min-height:52px"><span class="text" style="font-size:14px">' + esc(line) + '</span><div class="row" style="gap:2px">' +
+      '<button type="button" class="ib blue" data-a="pkImport"' + (run ? " disabled" : "") + tip(t.pkImportNow) + ">" + I.refreshW + "</button>" +
+      '<button type="button" class="ib" data-a="pkTest"' + tip(t.pkTest) + ">" + I.listcheck + "</button>" +
+      '<button type="button" class="ib" data-a="pkRemove"' + tip(t.pkRemove) + ">" + I.trash + "</button></div></div>" +
+      '<div class="tiles" style="margin-top:6px">' + toggleTile(t, "pkAuto", p.auto === true, TI.refresh, t.pk, t.pkAuto, t.pkAutoHint) + "</div>";
+  }
+
   function loadModels() {
     return api("GET", "/api/models").then(function (m) {
       var was = S.models && S.models.job && S.models.job.state === "running";
@@ -1494,6 +1533,7 @@
       if (!S.setupSeen && st.totals && st.totals.notes === 0 && st.settings && !st.settings.setup_done) { S.setupSeen = true; S.setupOpen = true; }
       if (S.setupOpen && Date.now() - (S.setupAt || 0) > 3000) { loadSetup(); }
       if (S.vcOpen && st.totals && st.totals.vocab_check !== S.vcCount && S.vc) { S.vcCount = st.totals.vocab_check; loadVc(); }
+      if (S.pocketOpen && S.pocket && S.pocket.job && S.pocket.job.state === "running") { loadPocket(); }
       if (S.modelsOpen && (!S.models || (st.download && st.download.state === "running") || (S.models.job && S.models.job.state === "running"))) { loadModels(); }
       render();
     }).catch(function (e) {
@@ -1583,7 +1623,7 @@
       api("POST", "/api/vocabulary/check/ignore", { key: id }).then(function () { S.vc = (S.vc || []).filter(function (x) { return x.key !== id; }); refresh(); });
     },
     tile: function (v) {
-      var flags = { vocab: "vocabPanel", tpl: "tplOpen", ppl: "pplOpen", hf: "hfEdit", models: "modelsOpen", lock: "lockPanel" };
+      var flags = { vocab: "vocabPanel", tpl: "tplOpen", ppl: "pplOpen", hf: "hfEdit", models: "modelsOpen", lock: "lockPanel", pocket: "pocketOpen" };
       var li = (S.server && S.server.lock) || {}, was = !!S[flags[v]];
       Object.keys(flags).forEach(function (k) { S[flags[k]] = false; });
       S.vcOpen = false; S.vocabEdit = false; S.folderEdit = false; S.lockForm = ""; S.lockErr = "";
@@ -1592,10 +1632,11 @@
       if (v === "tpl") { S.tplEdit = null; S.tplDel = null; }
       else if (v === "ppl") { S.pplEdit = null; S.ppl = null; loadPeople(); }
       else if (v === "hf") { S.hfDraft = ""; }
+      else if (v === "pocket") { S.pkDraft = ""; loadPocket(); }
       else if (v === "models") { S.mAsk = null; loadModels(); }
       else if (v === "lock" && !li.enabled) { S.lockForm = "on"; }
     },
-    settings: function () { S.settingsOpen = !S.settingsOpen; if (S.settingsOpen) { S.findOpen = false; S.tasksOpen = false; } },
+    settings: function () { S.settingsOpen = !S.settingsOpen; if (S.settingsOpen) { S.findOpen = false; S.tasksOpen = false; loadPocket(); } },
     find: function () {
       S.findOpen = !S.findOpen;
       if (S.findOpen) { S.settingsOpen = false; S.aboutOpen = false; S.tasksOpen = false; setTimeout(function () { var el = document.getElementById("findInput"); if (el) { el.focus(); } }, 50); }
@@ -1825,6 +1866,32 @@
       api("POST", "/api/settings", { vocabulary: S.vocabDraft }).then(function () { S.vocabEdit = false; flash(t.vocabSaved); refresh(); })
         .catch(function (e) { flash(t.error + e.message); });
     },
+    pkSave: function () {
+      var t = T(), key = S.pkDraft.trim();
+      if (!key) { flash(pkMessage(t, "bad_key")); return; }
+      api("POST", "/api/pocket/key", { key: key }).then(function (p) { S.pkDraft = ""; S.pocket = p; flash(t.pkSaved); refresh(); })
+        .catch(function (e) { flash(pkMessage(t, e.message)); });
+    },
+    pkTest: function () {
+      var t = T();
+      api("POST", "/api/pocket/test", {}).then(function (r) { flash(t.pkTestOk.replace("{n}", r.total)); })
+        .catch(function (e) { flash(pkMessage(t, e.message)); });
+    },
+    pkRemove: function () {
+      var t = T();
+      api("POST", "/api/pocket/remove", {}).then(function (p) { S.pocket = p; flash(t.pkRemoved); refresh(); })
+        .catch(function (e) { flash(pkMessage(t, e.message)); });
+    },
+    pkImport: function () {
+      var t = T();
+      api("POST", "/api/pocket/import", {}).then(function () { return loadPocket(); })
+        .catch(function (e) { flash(pkMessage(t, e.message)); });
+    },
+    pkAuto: function (v) {
+      var t = T();
+      api("POST", "/api/settings", { pocket_auto: v === "1" }).then(function () { return loadPocket(); }).then(refresh)
+        .catch(function (e) { flash(pkMessage(t, e.message)); });
+    },
     hfAsk: function () {
       S.hfEdit = !S.hfEdit;
       S.hfDraft = "";  // the token is never sent back to the page
@@ -1952,6 +2019,7 @@
     if (ev.target.id === "nameInput") { S.draft = ev.target.value; }
     if (ev.target.id === "folderInput") { S.folderDraft = ev.target.value; }
     if (ev.target.id === "hfInput") { S.hfDraft = ev.target.value; }
+    if (ev.target.id === "pkInput") { S.pkDraft = ev.target.value; }
     if (ev.target.id === "pplInput") { S.pplDraft = ev.target.value; render(); }
     if (String(ev.target.id).indexOf("vcR:") === 0) { S.vcDraft[ev.target.id.slice(4)] = ev.target.value; }
     if (String(ev.target.id).indexOf("vcC:") === 0) { S.vcCtx[ev.target.id.slice(4)] = ev.target.value; }
@@ -1990,6 +2058,7 @@
     if (ev.key === "Enter" && ev.target.id === "folderInput") { A.folderSave(); }
     if (ev.key === "Enter" && ev.target.id === "keyInput") { A.keySave(); }
     if (ev.key === "Enter" && ev.target.id === "hfInput") { A.hfSave(); }
+    if (ev.key === "Enter" && ev.target.id === "pkInput") { A.pkSave(); }
     if (ev.key === "Enter" && ev.target.id === "pplInput") { A.pplSave(); }
     if (ev.key === "Enter" && ev.target.id === "spkInput" && S.spkEdit) { saveSpeaker(S.spkEdit.id, S.spkEdit.raw); }
   });

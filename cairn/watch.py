@@ -6,7 +6,7 @@ import time
 import traceback
 from datetime import datetime
 
-from . import config, embed, jobs, lock, menubar, privacy
+from . import config, embed, jobs, lock, menubar, pocket, privacy
 
 DAY = 24 * 3600
 
@@ -26,6 +26,7 @@ class Watcher:
         self.privacy_at = 0.0
         self.queue_at = 0.0
         self.index_at = 0.0
+        self.pocket_at = 0.0
 
     def tick(self, now=None):
         """One pass. Does nothing while a job is running, so it never competes with the user's work."""
@@ -58,6 +59,12 @@ class Watcher:
             except jobs.Busy:
                 pass
             return
+        if settings.get("pocket_auto") and now - self.pocket_at >= pocket.EVERY and not app.jobs.paused:
+            self.pocket_at = now  # looked at every ten minutes at most; a failure is tried again at the next look
+            try:
+                app.pocket.start(everything=False)
+            except (pocket.PocketError, pocket.Busy, config.Locked):
+                pass
         if now - self.index_at >= 60 and not app.jobs.paused:
             self.index_at = now  # a failing index (model server stopped) is tried again a minute later, never in a loop
             try:

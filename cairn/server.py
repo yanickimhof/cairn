@@ -20,7 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
-from . import ask, catalog, config, diarize, embed, jobs, llm, lock, mcp_setup, menubar, models, netguard, notes, privacy, render, score, search, service, setup, speech, tags, templates, upload, vocab, vocabcheck, voices
+from . import ask, catalog, config, diarize, embed, jobs, llm, lock, mcp_setup, menubar, models, netguard, notes, pocket, privacy, render, score, search, service, setup, speech, tags, templates, upload, vocab, vocabcheck, voices
 
 WEB = Path(__file__).parent / "web"
 STATIC = {"/": "index.html", "/index.html": "index.html", "/app.js": "app.js", "/style.css": "style.css", "/favicon.svg": "favicon.svg",
@@ -99,6 +99,7 @@ class App:
         self.token = session_key()
         self.port = 0
         self.downloads = models.Downloader()
+        self.pocket = pocket.Importer(self)
         self.update_info = None  # set by the background watcher
         self._check = {"sig": None, "items": [], "busy": False, "at": 0.0}
         self.check_wait = 20.0  # seconds between two looks at the names, however often the notes change
@@ -786,6 +787,41 @@ def make_handler(app):
                 except OSError as error:
                     raise ApiError(500, str(error)[:200])
                 return self._json(200, service.login_state())
+            if method == "GET" and path == "/api/pocket":
+                return self._json(200, pocket.status(app))
+            if method == "POST" and path == "/api/pocket/key":
+                value = str(body.get("key") or "").strip()
+                try:
+                    if not pocket.supported():
+                        raise pocket.PocketError("unsupported")
+                    if not pocket.valid_key(value):
+                        raise pocket.PocketError("bad_key")
+                    found = pocket.check_key(value)  # tried before it is kept: a wrong key is never stored
+                    pocket.save_key(value)
+                except pocket.PocketError as error:
+                    raise ApiError(400, error.code)
+                return self._json(200, dict(pocket.status(app), total=found["total"]))
+            if method == "POST" and path == "/api/pocket/test":
+                try:
+                    key = pocket.get_key()
+                    if not key:
+                        raise pocket.PocketError("no_key")
+                    found = pocket.check_key(key)
+                except pocket.PocketError as error:
+                    raise ApiError(400, error.code)
+                return self._json(200, {"ok": True, "total": found["total"]})
+            if method == "POST" and path == "/api/pocket/remove":
+                pocket.remove_key()
+                config.save_settings({"pocket_auto": False})
+                return self._json(200, pocket.status(app))
+            if method == "POST" and path == "/api/pocket/import":
+                try:
+                    app.pocket.start(everything=True)
+                except pocket.PocketError as error:
+                    raise ApiError(400, error.code)
+                except pocket.Busy:
+                    raise ApiError(409, "busy")
+                return self._json(202, {"ok": True})
             if method == "GET" and path == "/api/models":
                 return self._json(200, models.listing(app.downloads.state()))
             if method == "POST" and path == "/api/models/install":

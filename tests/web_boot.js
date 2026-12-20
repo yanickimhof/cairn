@@ -28,6 +28,7 @@ const doc = {
 };
 const timers = [];
 const calls = [];
+const pocketState = { supported: true, configured: false, auto: false, job: null, last: null, imported: 0, total: 36 };
 function fetchStub(path, opt) {
   calls.push(((opt && opt.method) || "GET") + " " + path);
   let body = {};
@@ -46,6 +47,9 @@ function fetchStub(path, opt) {
       diar: [], embed: [row("e1", "Embed one", { installed: true, selected: true }), row("e2", "Embed two", {})], job: null, server_up: true,
       llm_status: { model: "qwen3:8b", installed: false, server_up: true, stale: null },
     };
+  }
+  else if (path === "/api/pocket" || path.indexOf("/api/pocket/") === 0) {
+    body = Object.assign({}, pocketState);
   }
   else if (path === "/api/people") {
     body = { people: [{ name: "Anna", seconds: 600, voice: 2, notes: [{ id: "n1", title: "Call", date: "2026-10-08T08:06:00" }] }, { name: "Anna B", seconds: 60, voice: 0, notes: [{ id: "n2", title: "Check-in", date: "2026-10-07T08:06:00" }] }],
@@ -321,6 +325,28 @@ const tipOf = (key) => { const m = page.innerHTML.match(new RegExp('data-a="cycl
   await settle();
   check(calls.indexOf("POST /api/vocabulary/check/apply") !== -1, "the typed spelling is saved");
   check(page.innerHTML.indexOf('id="vcR:brandt"') === -1, "a saved name leaves the list");
+  click({ "data-a": "settings" });
+  await settle();
+
+  // Pocket: a panel that says how to connect, takes the key in a masked field, and offers the import once connected
+  click({ "data-a": "settings" });
+  await settle();
+  click({ "data-a": "tile", "data-v": "pocket" });
+  await settle();
+  check(calls.indexOf("GET /api/pocket") !== -1 && page.innerHTML.indexOf('id="pkInput"') !== -1 && page.innerHTML.indexOf('type="password"') !== -1, "the Pocket panel asks for the key in a masked field");
+  pocketState.configured = true;
+  pocketState.imported = 4;
+  typeInto("pkInput", "pk_" + "a".repeat(24));
+  click({ "data-a": "pkSave" });
+  await settle();
+  check(calls.indexOf("POST /api/pocket/key") !== -1 && page.innerHTML.indexOf('data-a="pkImport"') !== -1 && page.innerHTML.indexOf('data-a="pkAuto"') !== -1, "once connected the panel offers the import and the automatic one");
+  check(page.innerHTML.indexOf("pk_aaaa") === -1, "the key is never written back into the page");
+  click({ "data-a": "pkImport" });
+  await settle();
+  check(calls.indexOf("POST /api/pocket/import") !== -1, "the import starts on a click");
+  click({ "data-a": "pkAuto", "data-v": "1" });
+  await settle();
+  check(calls.some((c) => c === "POST /api/settings"), "the automatic import is a setting");
   click({ "data-a": "settings" });
   await settle();
 

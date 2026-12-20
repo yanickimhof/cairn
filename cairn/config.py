@@ -5,6 +5,7 @@ import os
 import re
 import tempfile
 import threading
+import time
 from pathlib import Path
 
 from . import catalog, templates, vocab
@@ -17,7 +18,7 @@ LOOPBACK = re.compile(r"127\.0\.0\.1:\d{2,5}")
 DEFAULT_LLM = "qwen3:4b"
 LEVELS = ("short", "mid", "full")
 LANGS = ("fr", "en")
-DEFAULT_SETTINGS = {"ui": None, "audio_dir": None, "llm": None, "speech": None, "autocheck": True, "autoprocess": False, "diarize": False, "diarize_device": "auto", "vocabulary": [], "templates": [], "template_default": "", "tags_suggest": False, "vocab_ignored": [], "embed": None, "voices": False, "hf_token": None, "setup_done": False, "menubar": True, "audio_keep": True, "mcp": False}
+DEFAULT_SETTINGS = {"ui": None, "audio_dir": None, "llm": None, "speech": None, "autocheck": True, "autoprocess": False, "diarize": False, "diarize_device": "auto", "vocabulary": [], "templates": [], "template_default": "", "tags_suggest": False, "vocab_ignored": [], "embed": None, "voices": False, "hf_token": None, "setup_done": False, "menubar": True, "audio_keep": True, "mcp": False, "pocket_auto": False, "pocket_since": None}
 
 _lock = threading.RLock()
 
@@ -174,6 +175,12 @@ def save_settings(patch):
                 current["ui"] = value
             elif key in ("autocheck", "autoprocess", "tags_suggest", "voices", "setup_done", "menubar", "audio_keep", "mcp") and isinstance(value, bool):
                 current[key] = value
+            elif key == "pocket_auto" and isinstance(value, bool):
+                current["pocket_auto"] = value
+                if value and not current.get("pocket_since"):  # automatic import takes what is made from now on; older ones are imported by hand
+                    current["pocket_since"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+            elif key == "pocket_since" and (value is None or (isinstance(value, str) and re.match(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$", value))):
+                current["pocket_since"] = value
             elif key == "llm" and value in catalog.LLM_IDS:
                 current["llm"] = value
             elif key == "embed" and (value in catalog.EMBED_IDS or value in (None, "")):

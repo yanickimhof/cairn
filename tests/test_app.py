@@ -373,6 +373,29 @@ class AppTest(unittest.TestCase):
         self.assertIn("Ollama 999.0 or newer", downloader.job["error"])
         opened.assert_not_called()  # nothing was downloaded
 
+    def test_11c_pocket_key_is_tried_before_it_is_kept_and_the_page_never_gets_it_back(self):
+        from unittest import mock
+
+        from cairn import pocket
+
+        kept = []
+        with mock.patch.object(pocket, "supported", return_value=True), mock.patch.object(pocket, "has_key", return_value=False), \
+                mock.patch.object(pocket, "save_key", side_effect=kept.append), mock.patch.object(pocket, "check_key", return_value={"total": 36}) as tried:
+            self.assertEqual(self.c.call("POST", "/api/pocket/key", {"key": "nope"}), (400, {"error": "bad_key"}))  # a wrong shape never leaves Cairn
+            tried.assert_not_called()
+            good = "pk_" + "c" * 24
+            status, body = self.c.call("POST", "/api/pocket/key", {"key": good})
+            self.assertEqual((status, body["total"]), (200, 36))
+            self.assertEqual(kept, [good])
+            self.assertNotIn(good, repr(body))
+            tried.side_effect = pocket.PocketError("bad_key")  # Pocket refuses it: it is not kept
+            kept.clear()
+            self.assertEqual(self.c.call("POST", "/api/pocket/key", {"key": good}), (400, {"error": "bad_key"}))
+            self.assertEqual(kept, [])
+            self.assertNotIn(good, repr(self.c.call("GET", "/api/pocket")[1]))
+        with mock.patch.object(pocket, "get_key", return_value=""):
+            self.assertEqual(self.c.call("POST", "/api/pocket/import", {}), (400, {"error": "no_key"}))
+
     def test_12_skip_and_process_one(self):
         notes = self.c.call("GET", "/api/state")[1]["notes"]
         nid = notes[0]["id"]
