@@ -20,7 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
-from . import ask, catalog, config, diarize, embed, jobs, llm, lock, mcp_setup, menubar, models, netguard, notes, pocket, privacy, render, score, search, service, setup, speech, tags, templates, upload, vocab, vocabcheck, voices
+from . import ask, audit, catalog, config, diarize, embed, jobs, llm, lock, mcp_setup, menubar, models, netguard, notes, pocket, privacy, render, score, search, service, setup, speech, tags, templates, upload, vocab, vocabcheck, voices
 
 WEB = Path(__file__).parent / "web"
 STATIC = {"/": "index.html", "/index.html": "index.html", "/app.js": "app.js", "/style.css": "style.css", "/favicon.svg": "favicon.svg",
@@ -710,6 +710,8 @@ def make_handler(app):
                         lock.change_password(body.get("old"), body.get("new"), keyfile)
                     elif action == "settings":
                         lock.settings(body.get("auto_min"), body.get("biometric"))
+                    elif action == "clean-exports":
+                        lock.remove_plain_exports()
                     else:
                         raise ApiError(404, "not_found")
             except lock.LockError as error:
@@ -902,7 +904,16 @@ def make_handler(app):
                     changed += 1
                 return self._json(200, {"ok": True, "count": changed})
             if method == "GET" and path == "/api/search":
-                return self._json(200, {"results": search.find(app.store.folder, (query.get("q") or [""])[0][:200])})
+                text = (query.get("q") or [""])[0][:200]
+                results = search.find(app.store.folder, text)
+                if self._is_mcp():
+                    allowed = self._mcp_scope()
+                    if allowed is not None:
+                        results = [r for r in results if r.get("id") in allowed]
+                    self._mcp_audit("search", text, [r.get("id") for r in results])
+                return self._json(200, {"results": results})
+            if method == "GET" and path == "/api/mcp/audit":
+                return self._json(200, {"entries": audit.recent(30)})
             if method == "GET" and path == "/api/search/meaning":
                 try:
                     return self._json(200, {"results": embed.search(app.store, (query.get("q") or [""])[0][:300])})
@@ -933,8 +944,14 @@ def make_handler(app):
                 except ValueError:
                     limit = 20
                 rows = [r for r in rows if (not since or str(r.get("date") or "")[:10] >= since) and (not tag or tag in [str(t).casefold() for t in r.get("tags") or []])]
+                allowed = self._mcp_scope() if self._is_mcp() else None
+                if allowed is not None:
+                    rows = [r for r in rows if r.get("id") in allowed]
                 rows.sort(key=lambda r: str(r.get("date") or ""), reverse=True)
-                return self._json(200, {"notes": [{k: r.get(k) for k in ("id", "title", "date", "duration", "status", "tags")} for r in rows[:limit]]})
+                rows = rows[:limit]
+                if self._is_mcp():
+                    self._mcp_audit("list", "since=%s tag=%s" % (since, tag), [r.get("id") for r in rows])
+                return self._json(200, {"notes": [{k: r.get(k) for k in ("id", "title", "date", "duration", "status", "tags")} for r in rows]})
             if method == "GET" and path == "/api/actions":
                 return self._json(200, {"actions": app.actions()})
             if method == "POST" and path == "/api/pick-folder":
@@ -978,7 +995,29 @@ def make_handler(app):
                 extra["Content-Range"] = "bytes %d-%d/%d" % (start, end, size)
             return self._send(status, data, ctype, extra)
 
+        def _is_mcp(self):
+            return self.headers.get(CLIENT_HEADER) == "mcp"
+
+        def _mcp_scope(self):
+            """The ids an MCP client may see: None when the whole library is open to it, else the notes carrying the chosen tag."""
+            tag = str(config.load_settings().get("mcp_tag") or "").casefold()
+            if not tag:
+                return None
+            return {r.get("id") for r in app.store.slim() if tag in [str(t).casefold() for t in r.get("tags") or []]}
+
+        def _mcp_audit(self, what, query, ids, denied=False):
+            try:
+                audit.record(what, query, ids, denied)
+            except OSError:
+                raise ApiError(503, "audit_unavailable")  # nothing is read without leaving a trace
+
         def _note(self, method, note_id, action, body, query):
+            if method == "GET" and action is None and self._is_mcp():
+                allowed = self._mcp_scope()
+                if allowed is not None and note_id not in allowed:
+                    self._mcp_audit("read", note_id, [], denied=True)
+                    raise ApiError(404, "not_found")  # outside the perimeter: as if it did not exist
+                self._mcp_audit("read", note_id, [note_id])
             if method == "GET" and action is None:
                 note = app.get_note(note_id)
                 note["has_audio"] = os.path.isfile(note.get("audio") or "")

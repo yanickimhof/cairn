@@ -34,6 +34,9 @@
       pkImportNow: "Importer maintenant", pkAuto: "Importer automatiquement les nouveaux enregistrements", pkAutoHint: "Cairn regarde toutes les dix minutes ce que Pocket a de nouveau. Seuls les enregistrements faits à partir de maintenant sont repris ; les anciens s’importent avec le bouton.", pkTest: "Tester la connexion", pkRemove: "Retirer la clé",
       pkRunning: "Import en cours · {n}", pkResult: "Dernier import : {i} nouveau(x), {d} déjà présent(s)", pkNone: "Aucun import pour l’instant",
       pkErr: { bad_key: "Pocket refuse cette clé. Vérifiez qu’elle est complète et active.", unreachable: "Pocket est injoignable pour le moment.", rate_limited: "Pocket demande de patienter. Réessayez dans quelques minutes.", unavailable: "Pocket ne répond pas correctement. Réessayez plus tard.", blocked: "Cairn bloque cette connexion.", no_key: "Aucune clé enregistrée.", unsupported: "Disponible sur Mac pour le moment.", no_audio: "Un enregistrement n’a pas d’audio exploitable.", busy: "Un import est déjà en cours." },
+      lockPlainExp: "{n} export(s) enregistré(s) avant le chiffrement restent lisibles dans le dossier Exports", lockPlainExpDone: "Exports effacés",
+      mcpScope: "Périmètre MCP", mcpScopeAll: "Toutes les notes", mcpScopeTag: "Notes #{tag}", mcpScopeHint: "Limitez ce que Claude peut lire : seules les notes portant cette étiquette lui sont visibles. Vide : toutes les notes. Chaque lecture est inscrite au journal ci-dessous.",
+      mcpTagPh: "Étiquette (vide : toutes)", mcpScopeSaved: "Périmètre enregistré", mcpJournal: "Journal des lectures", mcpJournalNone: "Aucune lecture pour l’instant", mcpWhat: { search: "Recherche", list: "Liste", read: "Lecture" }, mcpDenied: "refusé",
       hfToken: "Jeton Hugging Face", hfTokenHint: "Nécessaire une seule fois pour télécharger le modèle de diarisation (gratuit, compte Hugging Face requis ; il faut aussi accepter l’accès au modèle sur huggingface.co). Jamais utilisé ailleurs.",
       hfTokenNone: "Non configuré", hfTokenOn: "Configuré", hfTokenSaved: "Jeton enregistré", hfTokenCleared: "Jeton supprimé", hfTokenInvalid: "Jeton invalide",
       diarizeLabel: "Identifier les interlocuteurs", diarizeHint: "Ajoute qui parle dans le transcript et la note. Nécessite le modèle de diarisation (dans Modèles, ci-dessus). Tourne entièrement en local.",
@@ -118,6 +121,9 @@
       pkImportNow: "Import now", pkAuto: "Import new recordings automatically", pkAutoHint: "Cairn looks every ten minutes at what Pocket has that is new. Only recordings made from now on are taken; older ones are imported with the button.", pkTest: "Test the connection", pkRemove: "Remove the key",
       pkRunning: "Importing · {n}", pkResult: "Last import: {i} new, {d} already here", pkNone: "Nothing imported yet",
       pkErr: { bad_key: "Pocket refuses this key. Check that it is complete and active.", unreachable: "Pocket cannot be reached right now.", rate_limited: "Pocket asks to wait. Try again in a few minutes.", unavailable: "Pocket does not answer properly. Try again later.", blocked: "Cairn blocks this connection.", no_key: "No key saved.", unsupported: "Available on Mac for now.", no_audio: "A recording has no usable audio.", busy: "An import is already running." },
+      lockPlainExp: "{n} export(s) saved before encryption are still readable in the Exports folder", lockPlainExpDone: "Exports erased",
+      mcpScope: "MCP perimeter", mcpScopeAll: "All notes", mcpScopeTag: "Notes #{tag}", mcpScopeHint: "Limit what Claude can read: only notes carrying this tag are visible to it. Empty: all notes. Every read is written to the journal below.",
+      mcpTagPh: "Tag (empty: all)", mcpScopeSaved: "Perimeter saved", mcpJournal: "Read journal", mcpJournalNone: "Nothing read yet", mcpWhat: { search: "Search", list: "List", read: "Read" }, mcpDenied: "refused",
       hfToken: "Hugging Face token", hfTokenHint: "Needed once to download the diarization model (free, a Hugging Face account is required, and you must accept access to the model on huggingface.co). Never used anywhere else.",
       hfTokenNone: "Not configured", hfTokenOn: "Configured", hfTokenSaved: "Token saved", hfTokenCleared: "Token removed", hfTokenInvalid: "Invalid token",
       diarizeLabel: "Identify speakers", diarizeHint: "Adds who's speaking to the transcript and the note. Needs the diarization model, in Models above. Runs fully locally.",
@@ -239,7 +245,7 @@
   var S = {
     ui: null, hidden: true, settingsOpen: false, aboutOpen: false, open: null, edit: null, draft: "", exp: null,
     delConfirm: false, rr: "mid", rl: "en", sp: "auto", server: null, full: {}, about: null, upd: null,
-    folderEdit: false, folderDraft: "", wasRunning: false, hfEdit: false, hfDraft: "", pocketOpen: false, pocket: null, pkDraft: "", pplOpen: false, ppl: null, pplEdit: null, pplDraft: "", pplShow: {}, confirmKey: null, segEdit: null, findSem: null, findSemQ: "", semTimer: null, vcOpen: false, vc: null, vcCount: -1, vcDraft: {}, vcCtx: {}, vocabEdit: false, vocabDraft: "", pickMode: false, pick: {}, vFrom: "", vTo: "", vRange: false, taskEdit: null, taskDel: null, tagEdit: null, tagDraft: "", tagFilter: "", pickTag: "", tplOpen: false, tplEdit: null, tplDel: null, findOpen: false, findQ: "", findRes: null, tasksOpen: false, tasks: null
+    folderEdit: false, folderDraft: "", wasRunning: false, hfEdit: false, hfDraft: "", pocketOpen: false, pocket: null, pkDraft: "", mcpScopeOpen: false, mcpAudit: null, mcpTagDraft: "", pplOpen: false, ppl: null, pplEdit: null, pplDraft: "", pplShow: {}, confirmKey: null, segEdit: null, findSem: null, findSemQ: "", semTimer: null, vcOpen: false, vc: null, vcCount: -1, vcDraft: {}, vcCtx: {}, vocabEdit: false, vocabDraft: "", pickMode: false, pick: {}, vFrom: "", vTo: "", vRange: false, taskEdit: null, taskDel: null, tagEdit: null, tagDraft: "", tagFilter: "", pickTag: "", tplOpen: false, tplEdit: null, tplDel: null, findOpen: false, findQ: "", findRes: null, tasksOpen: false, tasks: null
   };
   var lastView = "";
   var toastTimer = null;
@@ -527,6 +533,7 @@
     }
     adv += openTile(t, "hf", !!S.hfEdit, TI.key, t.lblToken, s.hf_token ? t.hfTokenOn : t.hfTokenNone, t.hfTokenHint) +
       toggleTile(t, "mcpToggle", s.mcp === true, TI.plug, t.lblMcp, t.mcpLabel, t.mcpHint) +
+      (s.mcp === true ? openTile(t, "mcpScope", !!S.mcpScopeOpen, TI.shield, t.mcpScope, s.mcp_tag ? t.mcpScopeTag.replace("{tag}", s.mcp_tag) : t.mcpScopeAll, t.mcpScopeHint) : "") +
       openTile(t, "models", !!S.modelsOpen, TI.cpu, t.lblModels, t.models, t.modelsHint);
     var h = '<div class="sgrid"><div class="scol"><div class="grp first">' + esc(t.grpAuto) + '</div><div class="tiles">' + auto + '</div>' +
       '<div class="grp">' + esc(t.grpPrivacy) + '</div><div class="tiles">' + privacy + "</div></div>" +
@@ -557,6 +564,7 @@
     if (S.tplOpen) { d += viewTemplates(t, st); }
     if (S.pplOpen) { d += viewPeople(t, st); }
     if (S.pocketOpen) { d += viewPocket(t); }
+    if (S.mcpScopeOpen) { d += viewMcpScope(t, s); }
     if (S.hfEdit) {
       d += '<div class="small" style="margin:0 0 8px">' + esc(t.hfTokenHint) + '</div><div class="name" style="margin:0 0 6px"><input id="hfInput" type="text" value="' + esc(S.hfDraft) + '" placeholder="hf_…" aria-label="' + esc(t.hfToken) + '">' +
         '<button type="button" class="ib blue" data-a="hfSave"' + tip(t.saveName) + ">" + I.checkW + "</button>" +
@@ -748,6 +756,7 @@
       h += '<div class="setrow"><span class="text" style="font-size:14px">' + esc(t.lockAuto) + '</span><div class="seg s38">' + [5, 15, 60, 0].map(function (m) {
         return '<button type="button" data-a="lockAuto" data-v="' + m + '" aria-pressed="' + (li.auto_min === m) + '" class="' + bg(li.auto_min === m).trim() + '">' + esc(m ? t.lockMin.replace("{n}", m) : "\u221e") + "</button>";
       }).join("") + "</div></div>";
+      if (li.plain_exports > 0) { h += '<div class="setrow"><span class="text" style="font-size:14px">' + esc(t.lockPlainExp.replace("{n}", li.plain_exports)) + '</span><button type="button" class="ib" data-a="lockCleanExports"' + tip(t.lockPlainExpDone) + ">" + I.trash + "</button></div>"; }
       if (bio.available && !kfOn) { h += '<div class="setrow"><span class="text" style="font-size:14px">' + esc(t.lockBioSetting) + "</span>" + onOff("lockBioToggle", bio.enabled, t) + "</div>"; }
       else if (bio.reason === "no_package" || bio.reason === "no_sensor") { h += '<div class="small">' + esc(bio.reason === "no_package" ? t.lockBioNoPackage : t.lockBioNoSensor) + "</div>"; }
       var kf = li.keyfile || {};
@@ -1480,6 +1489,22 @@
       .catch(function (e) { flash(T().error + (e.message === "busy" ? T().mBusy : e.message)); });
   }
 
+  function loadMcpAudit() {
+    return api("GET", "/api/mcp/audit").then(function (r) { S.mcpAudit = r.entries || []; render(); }).catch(function () { /* the panel keeps what it shows */ });
+  }
+
+  function viewMcpScope(t, s) {
+    var h = '<div class="small" style="margin:0 0 8px">' + esc(t.mcpScopeHint) + '</div><div class="name" style="margin:0 0 6px"><input id="mcpTagInput" type="text" value="' + esc(S.mcpTagDraft) +
+      '" placeholder="' + esc(t.mcpTagPh) + '" aria-label="' + esc(t.mcpScope) + '"><button type="button" class="ib blue" data-a="mcpTagSave"' + tip(t.saveName) + ">" + I.checkW + "</button></div>";
+    h += '<div class="grp">' + esc(t.mcpJournal) + "</div>";
+    var rows = S.mcpAudit || [];
+    if (!rows.length) { return h + '<div class="small">' + esc(t.mcpJournalNone) + "</div>"; }
+    return h + rows.slice(0, 12).map(function (r) {
+      var when = String(r.at || "").slice(5, 16).replace("T", " ");
+      return '<div class="small">' + esc(when + " · " + ((t.mcpWhat && t.mcpWhat[r.what]) || r.what) + (r.query ? " · " + r.query : "") + " · " + (r.denied ? t.mcpDenied : r.n)) + "</div>";
+    }).join("");
+  }
+
   function loadPocket() {
     return api("GET", "/api/pocket").then(function (p) { S.pocket = p; render(); }).catch(function () { /* the panel keeps what it shows */ });
   }
@@ -1623,7 +1648,7 @@
       api("POST", "/api/vocabulary/check/ignore", { key: id }).then(function () { S.vc = (S.vc || []).filter(function (x) { return x.key !== id; }); refresh(); });
     },
     tile: function (v) {
-      var flags = { vocab: "vocabPanel", tpl: "tplOpen", ppl: "pplOpen", hf: "hfEdit", models: "modelsOpen", lock: "lockPanel", pocket: "pocketOpen" };
+      var flags = { vocab: "vocabPanel", tpl: "tplOpen", ppl: "pplOpen", hf: "hfEdit", models: "modelsOpen", lock: "lockPanel", pocket: "pocketOpen", mcpScope: "mcpScopeOpen" };
       var li = (S.server && S.server.lock) || {}, was = !!S[flags[v]];
       Object.keys(flags).forEach(function (k) { S[flags[k]] = false; });
       S.vcOpen = false; S.vocabEdit = false; S.folderEdit = false; S.lockForm = ""; S.lockErr = "";
@@ -1633,6 +1658,7 @@
       else if (v === "ppl") { S.pplEdit = null; S.ppl = null; loadPeople(); }
       else if (v === "hf") { S.hfDraft = ""; }
       else if (v === "pocket") { S.pkDraft = ""; loadPocket(); }
+      else if (v === "mcpScope") { S.mcpTagDraft = ((S.server && S.server.settings) || {}).mcp_tag || ""; loadMcpAudit(); }
       else if (v === "models") { S.mAsk = null; loadModels(); }
       else if (v === "lock" && !li.enabled) { S.lockForm = "on"; }
     },
@@ -1866,6 +1892,16 @@
       api("POST", "/api/settings", { vocabulary: S.vocabDraft }).then(function () { S.vocabEdit = false; flash(t.vocabSaved); refresh(); })
         .catch(function (e) { flash(t.error + e.message); });
     },
+    lockCleanExports: function () {
+      var t = T();
+      api("POST", "/api/lock/clean-exports", {}).then(function () { flash(t.lockPlainExpDone); return refresh(); })
+        .catch(function (e) { flash(t.error + e.message); });
+    },
+    mcpTagSave: function () {
+      var t = T();
+      api("POST", "/api/settings", { mcp_tag: S.mcpTagDraft.trim() }).then(function () { flash(t.mcpScopeSaved); return refresh(); })
+        .catch(function (e) { flash(t.error + e.message); });
+    },
     pkSave: function () {
       var t = T(), key = S.pkDraft.trim();
       if (!key) { flash(pkMessage(t, "bad_key")); return; }
@@ -2020,6 +2056,7 @@
     if (ev.target.id === "folderInput") { S.folderDraft = ev.target.value; }
     if (ev.target.id === "hfInput") { S.hfDraft = ev.target.value; }
     if (ev.target.id === "pkInput") { S.pkDraft = ev.target.value; }
+    if (ev.target.id === "mcpTagInput") { S.mcpTagDraft = ev.target.value; }
     if (ev.target.id === "pplInput") { S.pplDraft = ev.target.value; render(); }
     if (String(ev.target.id).indexOf("vcR:") === 0) { S.vcDraft[ev.target.id.slice(4)] = ev.target.value; }
     if (String(ev.target.id).indexOf("vcC:") === 0) { S.vcCtx[ev.target.id.slice(4)] = ev.target.value; }
@@ -2059,6 +2096,7 @@
     if (ev.key === "Enter" && ev.target.id === "keyInput") { A.keySave(); }
     if (ev.key === "Enter" && ev.target.id === "hfInput") { A.hfSave(); }
     if (ev.key === "Enter" && ev.target.id === "pkInput") { A.pkSave(); }
+    if (ev.key === "Enter" && ev.target.id === "mcpTagInput") { A.mcpTagSave(); }
     if (ev.key === "Enter" && ev.target.id === "pplInput") { A.pplSave(); }
     if (ev.key === "Enter" && ev.target.id === "spkInput" && S.spkEdit) { saveSpeaker(S.spkEdit.id, S.spkEdit.raw); }
   });

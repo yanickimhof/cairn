@@ -147,6 +147,47 @@ class GuardTest(unittest.TestCase):
             self.assertEqual((status, data), (403, {"error": "mcp_read_only"}), path)
         self.assertTrue(config.load_settings()["mcp"])
 
+    def test_every_read_leaves_a_line_in_a_journal_outside_the_notes(self):
+        from cairn import audit
+
+        config.save_settings({"mcp": True})
+        self.call("GET", "/api/mcp/notes?tag=a")
+        self.call("GET", "/api/search?q=secret")
+        self.call("GET", "/api/note/new")
+        rows = audit.recent()
+        self.assertEqual([r["what"] for r in rows], ["read", "search", "list"])  # newest first
+        self.assertEqual((rows[0]["ids"], rows[0]["denied"]), (["new"], False))
+        self.assertEqual(rows[1]["query"], "secret")
+        self.assertEqual(sorted(rows[1]["ids"]), ["new", "old"])
+        self.assertEqual(rows[2]["ids"], ["old"])
+        self.assertNotIn("secret words", json.dumps(rows))  # the journal says what was read, never the content
+        journal = audit.path()
+        self.assertEqual(oct(journal.stat().st_mode & 0o777), "0o600")
+        self.assertNotEqual(journal.parent, self.app.store.folder)  # not in the folder of the notes
+        self.assertEqual(self.call("GET", "/api/mcp/audit", mcp_client=False)[1]["entries"][0]["what"], "read")  # the person's page can read it
+        self.assertEqual(self.call("GET", "/api/mcp/audit"), (403, {"error": "mcp_read_only"}))  # the MCP client cannot
+
+    def test_a_perimeter_limits_what_the_client_sees_and_a_refusal_is_noted(self):
+        from cairn import audit
+
+        config.save_settings({"mcp": True, "mcp_tag": "#B"})
+        self.assertEqual([n["id"] for n in self.call("GET", "/api/mcp/notes")[1]["notes"]], ["new"])
+        self.assertEqual([r["id"] for r in self.call("GET", "/api/search?q=secret")[1]["results"]], ["new"])
+        self.assertEqual(self.call("GET", "/api/note/new")[0], 200)
+        self.assertEqual(self.call("GET", "/api/note/old"), (404, {"error": "not_found"}))  # outside: as if it did not exist
+        self.assertEqual((audit.recent()[0]["what"], audit.recent()[0]["denied"]), ("read", True))
+        self.assertEqual(self.call("GET", "/api/note/old", mcp_client=False)[0], 200)  # the person still sees everything
+        config.save_settings({"mcp_tag": ""})
+        self.assertEqual(len(self.call("GET", "/api/mcp/notes")[1]["notes"]), 2)
+        with self.assertRaises(ValueError):
+            config.save_settings({"mcp_tag": "x" * 41})
+
+    def test_without_a_journal_nothing_is_read(self):
+        config.save_settings({"mcp": True})
+        with mock.patch("cairn.audit.record", side_effect=OSError("disk full")):
+            self.assertEqual(self.call("GET", "/api/mcp/notes"), (503, {"error": "audit_unavailable"}))
+            self.assertEqual(self.call("GET", "/api/note/new"), (503, {"error": "audit_unavailable"}))
+
     def test_the_session_key_is_still_required(self):
         conn = http.client.HTTPConnection("127.0.0.1", self.app.port, timeout=10)
         conn.request("GET", "/api/mcp/notes", headers={"X-Cairn-Client": "mcp"})

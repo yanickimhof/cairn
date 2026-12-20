@@ -162,6 +162,32 @@ class KeysTest(Base):
             self.assertFalse(lock.locked())
 
 
+class PlainExportsTest(Base):
+    def test_an_export_kept_before_the_lock_is_reported_and_can_be_erased(self):
+        exports = self.home / "Exports"
+        exports.mkdir()
+        (exports / "appel.md").write_text("budget de 300 000", encoding="utf-8")
+        (exports / "bench-2026-12-20-1000.md").write_text("timings only", encoding="utf-8")  # a benchmark report holds no note
+        self.assertNotIn("plain_exports", lock.info())  # nothing is said while the lock is off
+        lock.enable(PASSWORD)
+        self.assertEqual(lock.info()["plain_exports"], 1)  # sealing the notes does not reach it: the person is told
+        self.assertEqual([p.name for p in lock.plain_exports()], ["appel.md"])
+        self.assertEqual(lock.remove_plain_exports(), 1)
+        self.assertFalse((exports / "appel.md").exists())
+        self.assertTrue((exports / "bench-2026-12-20-1000.md").exists())
+        self.assertEqual(lock.info()["plain_exports"], 0)
+
+    def test_the_mcp_journal_keeps_no_words_when_the_lock_is_on(self):
+        from cairn import audit
+
+        audit.record("search", "budget Brandt", ["n1"])
+        self.assertEqual(audit.recent()[0]["query"], "budget Brandt")
+        lock.enable(PASSWORD)
+        audit.record("search", "salaire de Marc", ["n1"])
+        self.assertEqual(audit.recent()[0]["query"], "")
+        self.assertNotIn("salaire", audit.path().read_text(encoding="utf-8"))
+
+
 class SealedFilesTest(Base):
     def test_json_is_sealed_and_unreadable_while_locked(self):
         lock.enable(PASSWORD)

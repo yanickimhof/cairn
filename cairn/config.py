@@ -18,7 +18,7 @@ LOOPBACK = re.compile(r"127\.0\.0\.1:\d{2,5}")
 DEFAULT_LLM = "qwen3:4b"
 LEVELS = ("short", "mid", "full")
 LANGS = ("fr", "en")
-DEFAULT_SETTINGS = {"ui": None, "audio_dir": None, "llm": None, "speech": None, "autocheck": True, "autoprocess": False, "diarize": False, "diarize_device": "auto", "vocabulary": [], "templates": [], "template_default": "", "tags_suggest": False, "vocab_ignored": [], "embed": None, "voices": False, "hf_token": None, "setup_done": False, "menubar": True, "audio_keep": True, "mcp": False, "pocket_auto": False, "pocket_since": None}
+DEFAULT_SETTINGS = {"ui": None, "audio_dir": None, "llm": None, "speech": None, "autocheck": True, "autoprocess": False, "diarize": False, "diarize_device": "auto", "vocabulary": [], "templates": [], "template_default": "", "tags_suggest": False, "vocab_ignored": [], "embed": None, "voices": False, "hf_token": None, "setup_done": False, "menubar": True, "audio_keep": True, "mcp": False, "pocket_auto": False, "pocket_since": None, "mcp_tag": ""}
 
 _lock = threading.RLock()
 
@@ -175,6 +175,11 @@ def save_settings(patch):
                 current["ui"] = value
             elif key in ("autocheck", "autoprocess", "tags_suggest", "voices", "setup_done", "menubar", "audio_keep", "mcp") and isinstance(value, bool):
                 current[key] = value
+            elif key == "mcp_tag":  # the perimeter of the MCP access: only notes with this tag are visible there (empty: all of them)
+                tag = str(value or "").strip().lstrip("#").strip()
+                if len(tag) > 40 or any(ord(c) < 32 for c in tag):
+                    raise ValueError("Invalid tag.")
+                current["mcp_tag"] = tag
             elif key == "pocket_auto" and isinstance(value, bool):
                 current["pocket_auto"] = value
                 if value and not current.get("pocket_since"):  # automatic import takes what is made from now on; older ones are imported by hand

@@ -186,13 +186,30 @@ def touch():
     _state["seen"] = time.time()
 
 
+def plain_exports():
+    """Exports saved before the lock was turned on: they are plain files, and sealing the notes does not reach them (with the lock on,
+    Cairn keeps no copy of an export). Benchmark reports hold timings only and are left alone."""
+    folder = config.home() / "Exports"
+    if not folder.is_dir():
+        return []
+    return [p for p in sorted(folder.iterdir()) if p.is_file() and not p.is_symlink() and not p.name.startswith(".") and not p.name.startswith("bench-")]
+
+
+def remove_plain_exports():
+    """Erase those copies (overwritten, then removed). Returns how many. Only on the person's request."""
+    found = plain_exports()
+    for path in found:
+        _shred(path)
+    return len(found)
+
+
 def info():
     cfg = _read()
     if cfg is None:
         return {"enabled": False, "locked": False}
     from . import biometric
 
-    return {"enabled": True, "locked": _state["dek"] is None, "auto_min": cfg.get("auto_min", DEFAULT_AUTO),
+    return {"enabled": True, "plain_exports": len(plain_exports()), "locked": _state["dek"] is None, "auto_min": cfg.get("auto_min", DEFAULT_AUTO),
             "biometric": {"available": biometric.available(), "enabled": bool(cfg.get("biometric")), "reason": biometric.status()}, "migrating": _state["migrating"],
             "sealed": bool(cfg.get("migrated")), "opening": bool(cfg.get("opening")), "keyfile": keyfile_info(cfg)}
 

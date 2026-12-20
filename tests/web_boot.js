@@ -51,6 +51,9 @@ function fetchStub(path, opt) {
   else if (path === "/api/pocket" || path.indexOf("/api/pocket/") === 0) {
     body = Object.assign({}, pocketState);
   }
+  else if (path === "/api/mcp/audit") {
+    body = { entries: [{ at: "2026-12-20T11:00:00+0100", what: "read", query: "n1", n: 1, ids: ["n1"], denied: false }] };
+  }
   else if (path === "/api/people") {
     body = { people: [{ name: "Anna", seconds: 600, voice: 2, notes: [{ id: "n1", title: "Call", date: "2026-10-08T08:06:00" }] }, { name: "Anna B", seconds: 60, voice: 0, notes: [{ id: "n2", title: "Check-in", date: "2026-10-07T08:06:00" }] }],
              unnamed: [{ id: "n3", title: "Review", date: "2026-10-06T08:06:00", labels: ["Speaker 1"] }], enabled: true, voiceprints: 1, orphans: [] };
@@ -349,6 +352,24 @@ const tipOf = (key) => { const m = page.innerHTML.match(new RegExp('data-a="cycl
   check(calls.some((c) => c === "POST /api/settings"), "the automatic import is a setting");
   click({ "data-a": "settings" });
   await settle();
+
+  // MCP perimeter: with the access on, a tile says what Claude may read and the panel lists what it read
+  fx.state.settings.mcp = true;
+  fx.state.settings.mcp_tag = "";
+  timers.splice(0).forEach((fn) => fn());
+  await settle();
+  click({ "data-a": "settings" });
+  await settle();
+  click({ "data-a": "tile", "data-v": "mcpScope" });
+  await settle();
+  check(calls.indexOf("GET /api/mcp/audit") !== -1 && page.innerHTML.indexOf('id="mcpTagInput"') !== -1 && page.innerHTML.indexOf("Lecture") !== -1, "the perimeter panel offers the tag field and the journal of reads");
+  typeInto("mcpTagInput", "partage");
+  click({ "data-a": "mcpTagSave" });
+  await settle();
+  check(calls.some((c) => c === "POST /api/settings"), "the perimeter is saved as a setting");
+  click({ "data-a": "settings" });
+  await settle();
+  fx.state.settings.mcp = false;
 
   // search by meaning: a pause in typing adds related passages below the usual results, whatever order the answers come in
   fx.state.search = { model: "qwen3-embedding:0.6b", indexed: 3, total: 3 };
