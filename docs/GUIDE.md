@@ -2,7 +2,8 @@
 
 ## Importing and processing
 
-- **Import:** drop audio files anywhere on the page, or use the icon at the top, and they are added to the queue as soon as they are copied and checked. Nothing is transcribed until you decide. Pocket's own app no longer syncs recordings to a computer (it dropped USB sync, "Web Sync", in its last firmware update), so this manual import is the only way a recording reaches Cairn today; move or AirDrop the file off the Pocket first.
+- **Import:** drop audio files anywhere on the page, or use the icon at the top, and they are added to the queue as soon as they are copied and checked. Nothing is transcribed until you decide. Pocket's own app no longer syncs recordings over USB, so either move or AirDrop the file off the Pocket first, or connect your Pocket account (below).
+- **Pocket connection (macOS, optional):** in the Pocket app, open Settings, API keys and create a key that can only read recordings. In Cairn, **Settings, Pocket**, paste it: Cairn keeps it in the Mac keychain and checks it. The refresh button imports your latest recordings (up to 200 at a time); the list button imports everything not yet here. **Import new recordings automatically** looks every ten minutes and takes only what is recorded after you turned it on. A recording already in Cairn is recognised and is not added twice; what Pocket wrote (title, summary, tags) is kept apart in the note. Cairn only reads from Pocket. The trash icon removes the key from the keychain.
 
 ### Speaker identification (diarization, optional)
 
@@ -98,7 +99,14 @@ On a first launch with no note, and from **About**, a list shows what Cairn need
 - **Touch ID (Mac):** it confirms you are there before the key is read from the keychain. It does not replace the password: choose one, and use Touch ID for the daily opening. If Settings says the component is missing, update Cairn.
 - **Password and phrase:** both can be changed in Settings; a new phrase replaces the old one and the password is asked again. Turning the lock off decrypts everything again.
 - **Turning it on** seals what is already there, file by file, each only after the sealed copy was read back and matched; it can be stopped and resumes. Recordings that arrive later are sealed on arrival.
-- **Limits:** a file that was in plain form before may remain recoverable from free disk space, so keep full disk encryption on. While a recording is being transcribed, a plain copy exists in a private temporary file that is overwritten and removed afterwards. Exports you save in `Exports` are plain. Malware running as you while Cairn is open can read what you can. Lose the password and the phrase, and the data is gone.
+- **Limits:** a file that was in plain form before may remain recoverable from free disk space, so keep full disk encryption on. While a recording is being transcribed, a plain copy exists in a private temporary file that is overwritten and removed afterwards. Exports you save in `Exports` are plain: when you turn the lock on, Cairn lists the ones already there and offers to wipe them. Malware running as you while Cairn is open can read what you can. Lose the password and the phrase, and the data is gone.
+
+## Claude Desktop access (MCP, optional)
+
+**Settings, MCP Claude Desktop (read only)** lets Claude Desktop search and read your notes on this computer. It cannot write, change or delete anything. Two safeguards:
+
+- **MCP perimeter.** Enter a tag: only the notes carrying it are visible to Claude (search, list and read alike; any other note answers as if it did not exist). Empty means every note.
+- **Read journal.** Every search, list and read is written to `mcp-audit.jsonl` on this computer and shown in the same panel. With the lock on, the words searched for are left out. If the journal cannot be written, Cairn refuses the read.
 
 ## Test bench
 
@@ -113,7 +121,7 @@ Place a text next to a file (`talk.m4a.ref.txt`) and its difference from that te
 
 ## Deleting
 
-The trash icon on a note deletes it for good: the audio, transcript and summary here. Exports already saved in `~/Cairn/Exports` are not touched. Cairn never reaches your Pocket, its app or its cloud account; delete the recording there yourself if you want it gone from the device too.
+The trash icon on a note deletes it for good: the audio, transcript and summary here. Exports already saved in `~/Cairn/Exports` are not touched. Cairn never deletes anything at your Pocket or in its cloud account (the key is read only); delete the recording there yourself if you want it gone from the device too.
 
 ## Models
 

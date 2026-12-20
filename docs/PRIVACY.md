@@ -1,10 +1,12 @@
 # Privacy and sovereignty
 
-One rule: **your recordings never leave your computer.**
+One rule: **your recordings never leave your computer.** The only link to the outside that touches them is optional and goes the other way: reading your own Pocket account, with a key that cannot write.
 
 ## What Cairn does
 
-- Takes audio files you drop on the page, or add with the button, and keeps them in `Audio/Imported` on this computer. Pocket's own app no longer syncs recordings to a computer over USB (it dropped that in a firmware update), so this manual import is the only way a recording arrives, from a Pocket or from anywhere else.
+- Takes audio files you drop on the page, or add with the button, and keeps them in `Audio/Imported` on this computer. Pocket's own app no longer syncs recordings to a computer over USB, so a recording arrives either by this manual import or, if you choose, through the optional Pocket connection described below.
+- Optionally, on macOS, if you paste a read-only Pocket API key (scope `recordings:read`) in **Settings, Pocket**, fetches your recordings from your own Pocket account: the key is kept in the Mac keychain, sent only to `public.heypocketai.com` and never shown again. Cairn downloads the audio from the temporary address Pocket gives it (an Amazon S3 address, without the key), transcribes it again on your computer and keeps what Pocket made as a separate block in the note. It only reads: nothing is written, changed or deleted at Pocket. Automatic import is off until you turn it on and then takes only what is recorded afterwards.
+- Optionally, if you turn on the MCP access for Claude Desktop, offers it your notes read only. You can limit it to the notes carrying one tag, and every read is written to a journal on this computer (`mcp-audit.jsonl`, search words left out when the lock is on). If the journal cannot be written, nothing is read.
 - Transcribes, titles and summarizes them on your computer, with models that run offline.
 - Optionally, if you turn on speaker identification and install its model, runs it fully offline on your computer: your own Hugging Face token is used only once, to download the model, and never sent anywhere afterward. The recording's audio is never sent anywhere either.
 - Optionally, if you turn on the lock, encrypts your notes, settings, search index and recordings on this computer with a key that only your password, your recovery phrase or (on a Mac) Touch ID can open. The password is never stored, and none of it goes anywhere. Exports you save are not encrypted.
@@ -27,6 +29,7 @@ One rule: **your recordings never leave your computer.**
 |---|---|
 | Installation (once) | Downloads of the engines and models (see [SECURITY.md](../SECURITY.md)) |
 | Everyday use | One request a day to GitHub to look for a new version (nothing about you is sent; turn it off in **Settings, Check for updates**) |
+| When you connect your Pocket (optional, macOS) | Requests to `public.heypocketai.com` with your read-only key, then a download of each recording's audio from the temporary S3 address that Pocket returns (no key sent). Only while an import runs: by hand, or every ten minutes if you turned on automatic import. Every address is checked by the network guard, redirects included |
 | When you ask for it | An optional model or package download (Ollama registry or Hugging Face for models, a search model and Parakeet included; PyPI for the packages of speaker identification and Parakeet), after your confirmation. The referral link in **About** opens a website in your browser only if you click them; Cairn sends nothing and attaches nothing. |
 
 The runtime sets `HF_HUB_OFFLINE=1` and `DO_NOT_TRACK=1`.
@@ -51,4 +54,4 @@ Cairn also checks for you. Once a day, when idle, it runs a small local test and
 
 Under `~/Cairn` by default (audio, texts, exports). The audio folder can be changed in Settings. With the lock on, audio, texts, settings and the index are encrypted there; exports are not. Use full disk encryption too, in case the computer is lost or stolen: it also covers what was stored before the lock was turned on.
 
-Deleting a recording in the app removes it for good from this computer: the audio, transcript and summary. Nothing is kept: deleting cannot be undone. Cairn never reaches your Pocket, its app or its cloud account to delete anything there; a recording you still want gone from the device itself is yours to delete there.
+Deleting a recording in the app removes it for good from this computer: the audio, transcript and summary. Nothing is kept: deleting cannot be undone. Cairn never deletes anything at your Pocket, in its app or in its cloud account (its key is read only); a recording you still want gone from the device itself is yours to delete there.

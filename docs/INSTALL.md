@@ -11,13 +11,23 @@ Four ways to install, the same installer underneath: the disk image `Cairn.dmg` 
 | Disk space | 12 GB free | 20 GB free (High profile: 18 GB at least) |
 | System | macOS 14, Windows 10 22H2 | Latest version |
 | Internet | Installation only: about 4.8 GB (Mac, Light), 7.5 GB (Standard), 13 GB (High), 7 GB (Windows); about 2.5 GB less if Ollama and the Qwen3 model are already installed (estimates) | |
-| Pocket (optional) | A way to get its recordings onto this computer (AirDrop, a cable, cloud sync) | A Pocket is not required: any audio file can be dropped on the page |
+| Pocket (optional) | A way to get its recordings onto this computer (AirDrop, a file export), or a Pocket account and a read-only API key (macOS) | A Pocket is not required: any audio file can be dropped on the page |
 
 No graphics card needed. Everything works offline once installed.
 
-## Getting recordings off your Pocket
+## Connecting your Pocket (optional)
 
-Pocket removed USB sync ("Web Sync") in its last firmware update, so a cable no longer puts recordings on a drive Cairn can read. Get the audio files onto this computer by whatever route the Pocket app now offers (AirDrop, its own export, a cloud folder), then drop them on the Cairn page or use the **Add audio files** button. Turn off any automatic cloud sync on the Pocket app first if you want to keep a local copy yourself; otherwise it may remove recordings from the phone once they are synced.
+Mac only for now. Pocket removed USB sync ("Web Sync") in its last firmware update, but it offers a read-only API.
+
+1. In the Pocket app, open **Settings, API keys** and create a key that can only read recordings (scope `recordings:read`). Never give Cairn a key that can write.
+2. In Cairn, open **Settings, Pocket**, paste the key and confirm. Cairn stores it in the Mac keychain, tells you how many recordings the account holds, and never displays it again.
+3. Import by hand (refresh button: the latest ones; list button: everything not yet here), or turn on **Import new recordings automatically** (every ten minutes, only what is recorded after you turned it on).
+
+To stop, press the trash icon: the key is removed from the keychain. You can also revoke it in the Pocket app.
+
+## Getting recordings off your Pocket without the connection
+
+Get the audio files onto this computer by whatever route the Pocket app offers (AirDrop, its own export, a cloud folder), then drop them on the Cairn page or use the **Add audio files** button. Turn off any automatic cloud sync on the Pocket app first if you want to keep a local copy yourself; otherwise it may remove recordings from the phone once they are synced.
 
 ## Choosing your models (macOS)
 

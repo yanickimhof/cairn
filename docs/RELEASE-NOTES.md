@@ -1,5 +1,25 @@
 # Release notes
 
+## 0.9.1
+
+**Your Pocket again, through its read-only API.**
+In **Settings, Pocket**, paste a key that can only read recordings (macOS). Cairn keeps it in the Mac keychain, imports your recordings with their audio, transcribes them again on your computer and keeps what Pocket wrote apart in the note. A recording already in Cairn is recognised, never added twice. Automatic import is off until you turn it on, then takes only what is recorded afterwards. Cairn never writes to Pocket.
+
+**Models that sort themselves out.**
+Cairn picks an installed search model by itself and never downloads a model that is already there. **Settings, Models** shows what is really installed and in use, and says plainly when the model server must be restarted. The old Ollama server is reported instead of failing silently.
+
+**Safer connections.**
+The network guard now checks each address a download is redirected to, and opens a connection only for the host and the reason at hand.
+
+**Claude Desktop access under control.**
+Limit the read-only MCP access to the notes carrying one tag, and read every search, list and read in a journal on your computer. If the journal cannot be written, nothing is read.
+
+**Lock and plain exports.**
+When you turn the lock on, Cairn lists the exports saved in plain form and offers to wipe them.
+
+**Fixes.**
+The page no longer stays blank when the browser kept an old session key: it asks you to open Cairn again. Screenshots and the guide were redone with invented data (`scripts/demo_home.py`, `scripts/screenshots.mjs`).
+
 ## 0.9
 
 **No more Pocket over USB.**
