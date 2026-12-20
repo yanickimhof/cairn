@@ -1497,7 +1497,10 @@
       if (S.modelsOpen && (!S.models || (st.download && st.download.state === "running") || (S.models.job && S.models.job.state === "running"))) { loadModels(); }
       render();
     }).catch(function (e) {
-      if (e && e.status === 403 && !KEY) { S.noKey = true; render(); return; }
+      if (e && e.status === 403) {  // no key, or a key from another installation kept in this browser: say so instead of a blank page
+        if (KEY) { try { window.localStorage.removeItem("cairn.k"); } catch (x) { /* storage unavailable: nothing to clear */ } KEY = ""; }
+        S.noKey = true; render(); return;
+      }
       if (e && e.status === 423) {
         S.locked = true; S.server = null;
         api("GET", "/api/lock").then(function (info) { S.lockInfo = info; render(); });
