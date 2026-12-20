@@ -58,7 +58,7 @@ class Watcher:
             except jobs.Busy:
                 pass
             return
-        if now - self.index_at >= 60 and settings.get("embed") and not app.jobs.paused:
+        if now - self.index_at >= 60 and not app.jobs.paused:
             self.index_at = now  # a failing index (model server stopped) is tried again a minute later, never in a loop
             try:
                 model = embed.chosen()

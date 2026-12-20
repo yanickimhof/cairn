@@ -112,7 +112,7 @@ class App:
 
     def search_state(self):
         """The search by meaning: which model is used (None when there is none) and how much of the notes it has read."""
-        model = config.load_settings().get("embed")
+        model = embed.chosen() or config.load_settings().get("embed")
         if not model:
             return {"model": None, "indexed": 0, "total": 0}
         return embed.status(self.store, model)
@@ -192,8 +192,8 @@ class App:
             comps.append({"name": "Ollama", "ver": version, "size": _size(folder) if folder else real.stat().st_size, "ok": True})
         else:
             comps.append({"name": "Ollama", "ver": "", "size": 0, "ok": False})
-        wanted = config.load_settings().get("embed")
-        if wanted and embed.installed(wanted):
+        wanted = embed.chosen()
+        if wanted:
             found_embed = next((m for m in catalog.EMBED if m["id"] == wanted), None)
             comps.append({"name": "Search model", "ver": (found_embed or {}).get("label", wanted), "size": found.get(wanted) or found.get(wanted + ":latest") or 0, "ok": True})
         base = Path(sys.base_prefix)

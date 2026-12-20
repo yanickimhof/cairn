@@ -191,8 +191,15 @@ class AskTest(unittest.TestCase):
         self.assertEqual({s["id"] for s in self.events("budget voyage", tag="Finance")[0]["sources"]}, {"a"})
 
     def test_without_a_search_model_the_page_is_told_why(self):
+        from unittest import mock
+
         self.config.save_settings({"embed": None})
-        self.assertEqual(self.events("budget"), [{"type": "error", "error": "no_search_model"}])
+        with mock.patch.object(self.embed, "_names", return_value=set()):  # none is installed on this computer
+            self.assertEqual(self.events("budget"), [{"type": "error", "error": "no_search_model"}])
+
+    def test_a_search_model_already_installed_is_used_without_any_choice(self):
+        self.config.save_settings({"embed": None})
+        self.assertEqual(self.events("budget")[0]["type"], "sources")  # the installed one is taken: no step for the person
 
     def test_a_passage_comes_from_at_most_three_places_of_one_note(self):
         found = self.embed.passages(self.store, "budget", limit=8, per_note=1)

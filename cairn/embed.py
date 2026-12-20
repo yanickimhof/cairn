@@ -54,9 +54,18 @@ def installed(model_id):
 
 
 def chosen():
-    """The embedding model in use: the one selected in the settings, if it is still installed."""
+    """The embedding model in use: the one selected in the settings, if it is still installed. When none is chosen (or the chosen one is
+    gone), a search model already on this computer is taken and kept: the search works without any step, and nothing is downloaded twice."""
     wanted = config.load_settings().get("embed")
-    return wanted if wanted in catalog.EMBED_IDS and installed(wanted) else None
+    names = _names()
+    have = lambda model_id: model_id in names or model_id + ":latest" in names  # noqa: E731 - one question to the model server, not one per model
+    if wanted in catalog.EMBED_IDS and have(wanted):
+        return wanted
+    for entry in catalog.EMBED:
+        if have(entry["id"]):
+            config.save_settings({"embed": entry["id"]})
+            return entry["id"]
+    return None
 
 
 def _folder(model):

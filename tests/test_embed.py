@@ -85,10 +85,26 @@ class EmbedTest(unittest.TestCase):
         self.config.save_settings({"embed": "qwen3-embedding:0.6b"})
         self.embed.forget("qwen3-embedding:0.6b")
 
+    def test_a_model_already_installed_is_taken_when_none_is_chosen_and_never_downloaded_again(self):
+        from unittest import mock
+
+        from cairn import models
+
+        self.config.save_settings({"embed": None})
+        self.assertEqual(self.embed.chosen(), "qwen3-embedding:0.6b")  # nothing chosen: the one on this computer is used
+        self.assertEqual(self.config.load_settings()["embed"], "qwen3-embedding:0.6b")  # and kept
+        self.config.save_settings({"embed": "bge-m3"})  # chosen but not there (removed, or another computer's setting)
+        self.assertEqual(self.embed.chosen(), "qwen3-embedding:0.6b")
+        downloader = models.Downloader()
+        self.config.save_settings({"embed": None})
+        with mock.patch.object(models.Downloader, "_pull_llm") as pulled:
+            downloader.start("embed", "qwen3-embedding:0.6b")  # asking for a model that is already there fetches nothing
+        pulled.assert_not_called()
+        self.assertEqual(downloader.state()["state"], "done")
+        self.assertEqual(self.config.load_settings()["embed"], "qwen3-embedding:0.6b")
+
     def test_a_model_that_is_not_installed_or_chosen_is_not_used(self):
         self.config.save_settings({"embed": None})
-        self.assertIsNone(self.embed.chosen())
-        self.assertEqual(self.embed.search(self.store, "budget"), [])
         self.assertEqual(self.embed.status(self.store, None), {"model": None, "indexed": 0, "total": 2})
         with self.assertRaises(ValueError):
             self.config.save_settings({"embed": "some-other-model"})

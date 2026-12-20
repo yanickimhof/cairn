@@ -932,7 +932,7 @@ class UnitTest(unittest.TestCase):
         calls = []
         idle = {"running": False}
         app = SimpleNamespace(
-            jobs=SimpleNamespace(snapshot=lambda: idle, start_privacy=lambda: calls.append("privacy")),
+            jobs=SimpleNamespace(snapshot=lambda: idle, start_privacy=lambda: calls.append("privacy"), paused=False),
             waiting_count=lambda: 0, check_update=lambda: calls.append("update") or {"available": False}, update_info=None)
         with mock.patch.object(watch.config, "load_settings", return_value={"autocheck": True}), mock.patch.object(watch.privacy, "last_report", return_value=None):
             watcher = watch.Watcher(app)

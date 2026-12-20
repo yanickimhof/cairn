@@ -121,12 +121,22 @@ def listing(job):
         out_speech.append(dict(entry, installed=have, selected=m["id"] == chosen_speech))
     from . import embed
 
-    chosen_embed = config.load_settings().get("embed")
+    chosen_embed = embed.chosen() or config.load_settings().get("embed")
     out_embed = [
         dict(m, installed=embed.installed(m["id"]), selected=m["id"] == chosen_embed, **({"bytes": sizes[m["id"]]} if sizes.get(m["id"]) else {}))
         for m in catalog.EMBED
     ]
     return {"llm": out_llm, "speech": out_speech, "diar": diar_entries(), "embed": out_embed, "job": job, "server_up": up, "llm_status": llm_status}
+
+
+def _present(kind, entry):
+    """Is this model already there? (the model server's list, the speech folder, or the diarization weights and package)"""
+    if kind in ("llm", "embed"):
+        names = {m.get("name") for m in llm.models()}
+        return entry["id"] in names or entry["id"] + ":latest" in names
+    if kind == "diar":
+        return diar_installed()
+    return speech_installed(entry)
 
 
 class Downloader:
@@ -161,6 +171,11 @@ class Downloader:
                 entry = next((m for m in speech_entries() if m["id"] == model_id), None)
             if entry is None:
                 raise ValueError("unknown_model")
+            if _present(kind, entry):  # already on this computer: used as it is, nothing is fetched again
+                if kind != "diar":
+                    select(kind, model_id)
+                self.job = {"kind": kind, "id": model_id, "state": "done", "pct": 100, "error": ""}
+                return
             self.job = {"kind": kind, "id": model_id, "state": "running", "pct": 0, "error": ""}
         target = self._pull_llm if kind in ("llm", "embed") else self._fetch_diar if kind == "diar" else self._fetch_speech
         threading.Thread(target=target, args=(entry,), daemon=True).start()
