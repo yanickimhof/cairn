@@ -56,7 +56,7 @@ def main():
         store.save({"id": ident, "title": title, "date": date, "status": "done", "tags": tags, "duration": seconds,
                     "summary": {"tldr": tldr, "decisions": [], "actions": [], "key_points": []},
                     "segments": [{"start": 10.0 * i, "end": 10.0 * i + 9, "text": line} for i, line in enumerate(lines)]})
-    config.save_settings({"ui": "en", "setup_done": True, "menubar": True, "autocheck": True, "autoprocess": True, "tags_suggest": True, "mcp": True, "mcp_tag": "shared",
+    config.save_settings({"ui": "en", "setup_done": True, "menubar": False, "autocheck": True, "autoprocess": True, "tags_suggest": True, "mcp": True, "mcp_tag": "shared",
                           "vocabulary": TERMS, "diarize": True, "voices": True, "hf_token": "hf_demo_not_a_real_token", "pocket_auto": True})
     (target / "pocket.json").write_text(json.dumps({"imported": {"demo-pocket-%d" % i: "demo-%d" % (i % 3 + 1) for i in range(12)},
                                                     "last": {"imported": 3, "duplicates": 0, "failed": 0, "error": "", "at": "2026-12-20T09:41:00+00:00"}}), encoding="utf-8")

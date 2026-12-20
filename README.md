@@ -21,7 +21,7 @@ Cairn turns your Pocket recordings into structured notes: transcribed, analysed 
 | **Connect your Pocket** | **Limit what Claude reads** | **Settings** |
 | ![Pocket import with a read-only key](docs/screenshots/pocket.png) | ![MCP perimeter and read journal](docs/screenshots/mcp.png) | ![Settings](docs/screenshots/settings.png) |
 
-Every feature, step by step: [Guide](docs/GUIDE.md). What changed in each version: [Release notes](docs/RELEASE-NOTES.md).
+Every feature, step by step: [Guide](docs/GUIDE.md), including API keys and MCP explained. What changed in each version: [Release notes](docs/RELEASE-NOTES.md).
 
 > **Status: v0.9.1.** Runs in your browser, offline. Tested end to end on macOS (Apple silicon). Windows is checked in CI, not yet on real hardware. Intel Mac and Linux are untested.
 
@@ -68,7 +68,7 @@ Requirements, options, update and troubleshooting: [docs/INSTALL.md](docs/INSTAL
 - The app and the model server answer only on `127.0.0.1`.
 - Every change goes through automated tests, static analysis, a secrets scan and a full install on macOS and Windows. Packages are pinned by hash and models by revision. Details and known limits: [SECURITY.md](SECURITY.md).
 
-How to verify it yourself: [docs/PRIVACY.md](docs/PRIVACY.md).
+How it is built: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). How to verify it yourself: [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Buying a Pocket
 

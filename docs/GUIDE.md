@@ -103,6 +103,13 @@ On a first launch with no note, and from **About**, a list shows what Cairn need
 
 ## Claude Desktop access (MCP, optional)
 
+Two newer features need a word of explanation.
+
+- **An API key** is a password made for a program, not for you. The Pocket key you create in Pocket's app lets Cairn read your recordings and nothing else: it cannot delete or change them. You can revoke it in Pocket at any time.
+- **MCP** (Model Context Protocol) is a standard way for an assistant such as Claude Desktop to use a tool on your computer. Cairn offers one that only searches and reads your notes.
+
+**To connect Claude Desktop.** Install Claude Desktop, open Cairn, then **Settings, MCP Claude Desktop (read only)** and switch it on. Cairn adds itself to Claude Desktop's configuration (a backup copy is kept next to the file); restart Claude Desktop, and ask it about your notes. Cairn must be open and unlocked. Switching it off removes the entry. For Claude Code or another assistant, give it the command `cairn mcp`. Whatever the assistant reads is passed to it: with an online assistant, those notes leave your computer, so use the perimeter below to share only what you choose.
+
 **Settings, MCP Claude Desktop (read only)** lets Claude Desktop search and read your notes on this computer. It cannot write, change or delete anything. Two safeguards:
 
 - **MCP perimeter.** Enter a tag: only the notes carrying it are visible to Claude (search, list and read alike; any other note answers as if it did not exist). Empty means every note.

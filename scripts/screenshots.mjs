@@ -36,6 +36,7 @@ const shots = [
   ["models.png", ["[data-a=settings]", "[data-a=tile][data-v=models]"]],
   ["pocket.png", ["[data-a=settings]", "[data-a=tile][data-v=pocket]"]],
   ["mcp.png", ["[data-a=settings]", "[data-a=tile][data-v=mcpScope]"]],
+  ["about.png", ["[data-a=about]"]],
 ];
 for (const [name, clicks] of shots) {
   await send("Page.navigate", { url: home });

@@ -19,7 +19,7 @@ No graphics card needed. Everything works offline once installed.
 
 Mac only for now. Pocket removed USB sync ("Web Sync") in its last firmware update, but it offers a read-only API.
 
-1. In the Pocket app, open **Settings, API keys** and create a key that can only read recordings (scope `recordings:read`). Never give Cairn a key that can write.
+1. In the Pocket app, open **Settings, API keys** and create a key that can only read recordings (scope `recordings:read`). An API key is a password made for a program: this one lets Cairn read your recordings and nothing else. Never give Cairn a key that can write.
 2. In Cairn, open **Settings, Pocket**, paste the key and confirm. Cairn stores it in the Mac keychain, tells you how many recordings the account holds, and never displays it again.
 3. Import by hand (refresh button: the latest ones; list button: everything not yet here), or turn on **Import new recordings automatically** (every ten minutes, only what is recorded after you turned it on).
 

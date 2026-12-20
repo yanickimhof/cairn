@@ -18,7 +18,7 @@ Limit the read-only MCP access to the notes carrying one tag, and read every sea
 When you turn the lock on, Cairn lists the exports saved in plain form and offers to wipe them.
 
 **Fixes.**
-The page no longer stays blank when the browser kept an old session key: it asks you to open Cairn again. Screenshots and the guide were redone with invented data (`scripts/demo_home.py`, `scripts/screenshots.mjs`).
+The page no longer stays blank when the browser kept an old session key: it asks you to open Cairn again. The guide explains API keys and MCP step by step, **About** mentions the optional Pocket connection, and the repository gains an architecture page with a diagram, a new feature image and screenshots redone from invented data (`scripts/demo_home.py`, `scripts/screenshots.mjs`, `scripts/brand.mjs`).
 
 ## 0.9
 
