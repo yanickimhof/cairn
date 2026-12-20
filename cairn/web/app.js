@@ -37,7 +37,7 @@
       rediarizeConfirm: "Réidentifier les interlocuteurs ? Les noms déjà donnés seront perdus.", rediarizeGoing: "Identification des interlocuteurs relancée", rediarizeMissing: "Modèle de diarisation non installé",
       participants: "Interlocuteurs détectés", participantsHint: "Touchez le crayon pour nommer un interlocuteur",
       spkPlaceholder: "Nom de l’interlocuteur", spkSaved: "Nom enregistré", spkNone: "Aucun interlocuteur identifié dans cette transcription.", spkUseRediarize: "Utilisez Rediariser pour les ajouter.",
-      tagline: "Votre Pocket. Votre ordinateur. Vos données.", mUse: "Utiliser", mRemove: "Supprimer ce modèle", mRemoveConfirm: "Supprimer {name} de cet ordinateur ? Vous pourrez le télécharger à nouveau.", mInUse: "Utilisé", mInstall: "Installer", mTier: { light: "Léger", standard: "Standard", high: "Élevé" }, mQuality: { high: "Qualité élevée", good: "Bonne qualité", fair: "Qualité correcte", unknown: "Qualité non mesurée" }, mWerNote: "Taux d’erreur mesuré en français : {wer} %",
+      tagline: "Votre Pocket. Votre ordinateur. Vos données.", mUse: "Utiliser", mRemove: "Supprimer ce modèle", mRemoveConfirm: "Supprimer {name} de cet ordinateur ? Vous pourrez le télécharger à nouveau.", mInUse: "Utilisé", mMissing: "Non installé", mChange: "Changer · {n} autres", mLess: "Réduire", mBannerMissing: "Le modèle de résumé « {model} » n\u2019est pas installé dans Ollama : installez-le ci-dessous ou choisissez-en un autre.", mBannerStale: "Ollama {installed} est installé, mais le serveur en cours est en version {running}. Redémarrez-le (avec Homebrew : brew services restart ollama), sinon certains modèles échoueront.", mBannerDown: "Le serveur Ollama ne répond pas : lancez Ollama, puis rechargez cette page.", mInstall: "Installer", mTier: { light: "Léger", standard: "Standard", high: "Élevé" }, mQuality: { high: "Qualité élevée", good: "Bonne qualité", fair: "Qualité correcte", unknown: "Qualité non mesurée" }, mWerNote: "Taux d’erreur mesuré en français : {wer} %",
       mRam: "{n} Go de mémoire conseillés", mConfirm: "Télécharger {name} ({size}) ? Une connexion internet est utilisée pour ce seul téléchargement.",
       mDownloading: "Téléchargement {pct} %", mFailed: "Échec du téléchargement : ", mDone: "Modèle installé", mDown: "Moteur local arrêté", mBusy: "Un traitement est en cours",
       settings: "Réglages", langHint: "Langue de la note", speechHint: "Langue de l’enregistrement (transcription). Auto : détectée au début du fichier. Appuyez, puis Refaire pour retranscrire", speechAuto: "Auto", mixedHint: "Deux langues repérées : la transcription suit une seule langue, les passages dans l’autre peuvent être imprécis. Choisissez la langue de l’enregistrement, puis Refaire", levelHint: "Niveau de détail",
@@ -116,7 +116,7 @@
       rediarizeConfirm: "Identify speakers again? Any names already given will be lost.", rediarizeGoing: "Speaker identification started again", rediarizeMissing: "Diarization model not installed",
       participants: "Speakers detected", participantsHint: "Tap the pencil to name a speaker",
       spkPlaceholder: "Speaker's name", spkSaved: "Name saved", spkNone: "No speaker identified in this transcript.", spkUseRediarize: "Use Rediarize to add them.",
-      tagline: "Your Pocket. Your computer. Your data.", mUse: "Use", mRemove: "Remove this model", mRemoveConfirm: "Remove {name} from this computer? You can download it again later.", mInUse: "In use", mInstall: "Install", mTier: { light: "Light", standard: "Standard", high: "High" }, mQuality: { high: "High quality", good: "Good quality", fair: "Fair quality", unknown: "Quality not measured" }, mWerNote: "Measured French word-error rate: {wer}%",
+      tagline: "Your Pocket. Your computer. Your data.", mUse: "Use", mRemove: "Remove this model", mRemoveConfirm: "Remove {name} from this computer? You can download it again later.", mInUse: "In use", mMissing: "Not installed", mChange: "Change · {n} others", mLess: "Collapse", mBannerMissing: "The summary model \u201c{model}\u201d is not installed in Ollama: install it below or choose another one.", mBannerStale: "Ollama {installed} is installed, but the server running is version {running}. Restart it (with Homebrew: brew services restart ollama), or some models will fail.", mBannerDown: "The Ollama server is not answering: start Ollama, then reload this page.", mInstall: "Install", mTier: { light: "Light", standard: "Standard", high: "High" }, mQuality: { high: "High quality", good: "Good quality", fair: "Fair quality", unknown: "Quality not measured" }, mWerNote: "Measured French word-error rate: {wer}%",
       mRam: "{n} GB of memory advised", mConfirm: "Download {name} ({size})? An internet connection is used for this download only.",
       mDownloading: "Downloading {pct}%", mFailed: "Download failed: ", mDone: "Model installed", mDown: "Local engine stopped", mBusy: "A job is running",
       settings: "Settings", langHint: "Note language", speechHint: "Language of the recording (transcription). Auto: detected at the start of the file. Tap, then Redo to transcribe again", speechAuto: "Auto", mixedHint: "Two languages detected: the transcription follows one language, passages in the other may be inaccurate. Choose the language of the recording, then Redo", levelHint: "Level of detail",
@@ -367,7 +367,7 @@
   function modelRow(kind, m, t, job) {
     var running = job && job.state === "running" && job.kind === kind && job.id === m.id;
     var h = '<div class="mrow"><div class="minfo"><div class="mname">' + esc(m.label) + "</div>";
-    h += '<div class="small">' + esc(t.mTier[m.tier] + " · " + gb(m.bytes) + " · " + t.mRam.replace("{n}", m.ram)) + "</div>";
+    h += '<div class="small">' + esc(m.custom ? (m.bytes ? gb(m.bytes) : "") : t.mTier[m.tier] + " · " + gb(m.bytes) + " · " + t.mRam.replace("{n}", m.ram)) + "</div>";
     if (m.quality) {
       var qLabel = t.mQuality[m.quality] || m.quality;
       var qTip = m.wer_fr != null ? t.mWerNote.replace("{wer}", m.wer_fr) : (m.quality_note || "");
@@ -375,6 +375,10 @@
     }
     h += "</div>";
     if (running) { h += '<span class="small">' + esc(t.mDownloading.replace("{pct}", job.pct)) + "</span>"; }
+    else if (m.selected && kind === "llm" && !m.installed && !m.custom) {
+      h += '<span class="row gap8"><span class="mtag" style="color:#C0392B">' + esc(t.mMissing) + "</span>" +
+        '<button type="button" class="mbtn" data-a="mAsk" data-v="llm" data-id="' + esc(m.id) + '"' + (job && job.state === "running" ? " disabled" : "") + ">" + esc(t.mInstall) + "</button></span>";
+    }
     else if (m.selected) {
       h += '<span class="row gap8"><span class="mtag">' + esc(t.mInUse) + "</span>" +
         (kind === "embed" ? '<button type="button" class="ib" data-a="mDel" data-v="embed" data-id="' + esc(m.id) + '"' + tip(t.mRemove) + ">" + I.trash + "</button>" : "") + "</span>";
@@ -406,20 +410,40 @@
     return h;
   }
 
+  // One line per kind of model: the one in use. The others are a tap away, so the page stays short.
+  function modelRows(kind, rows, t, job) {
+    var busy = function (m) { return job && job.state === "running" && job.kind === kind && job.id === m.id; };
+    var shown = rows.filter(function (m) { return m.selected || busy(m); });
+    var open = (S.mMore && S.mMore[kind]) || rows.length < 2 || !shown.length;
+    var h = "";
+    (open ? rows : shown).forEach(function (m) { h += modelRow(kind, m, t, job); });
+    if (rows.length > 1 && shown.length) {
+      h += '<div class="row" style="justify-content:flex-end;padding:4px 0"><button type="button" class="mbtn" data-a="mMore" data-v="' + kind + '">' +
+        esc(open ? t.mLess : t.mChange.replace("{n}", rows.length - shown.length)) + "</button></div>";
+    }
+    return h;
+  }
+
   function viewModels(t) {
     var M = S.models;
     if (!M) { return ""; }
-    var h = '<div class="hr"></div><div class="mlist"><div class="mgroup">' + esc(t.modelsSpeech) + "</div>";
-    M.speech.forEach(function (m) { h += modelRow("speech", m, t, M.job); });
+    var h = '<div class="hr"></div><div class="mlist">';
+    var st = M.llm_status, warn = "";
+    if (st && !st.server_up) { warn = t.mBannerDown; }
+    else if (st && st.stale) { warn = t.mBannerStale.replace("{installed}", st.stale.installed).replace("{running}", st.stale.running); }
+    else if (st && !st.installed) { warn = t.mBannerMissing.replace("{model}", st.model); }
+    if (warn) { h += '<div class="small" role="alert" style="color:#C0392B;margin-bottom:8px">' + esc(warn) + "</div>"; }
+    h += '<div class="mgroup">' + esc(t.modelsSpeech) + "</div>";
+    h += modelRows("speech", M.speech, t, M.job);
     h += '<div class="mgroup">' + esc(t.modelsLlm) + "</div>";
-    M.llm.forEach(function (m) { h += modelRow("llm", m, t, M.job); });
+    h += modelRows("llm", M.llm, t, M.job);
     if (M.diar) {
       h += '<div class="mgroup">' + esc(t.modelsDiar) + "</div>";
       M.diar.forEach(function (m) { h += diarRow(m, t, M.job); });
     }
     if (M.embed) {
       h += '<div class="mgroup">' + esc(t.modelsEmbed) + "</div>";
-      M.embed.forEach(function (m) { h += modelRow("embed", m, t, M.job); });
+      h += modelRows("embed", M.embed, t, M.job);
     }
     if (M.job && M.job.state === "error") { h += '<div class="small" style="color:#C0392B">' + esc(t.mFailed + M.job.error) + "</div>"; }
     return h + "</div>";
@@ -1876,6 +1900,7 @@
     skipOne: function (v, id) { noteAction(id, "skip"); },
     restoreOne: function (v, id) { noteAction(id, "restore"); },
     stopJob: function () { api("POST", "/api/cancel").then(refresh); },
+    mMore: function (kind) { S.mMore = S.mMore || {}; S.mMore[kind] = !S.mMore[kind]; },
     mAsk: function (kind, id) { S.mAsk = { kind: kind, id: id }; S.mDel = null; },
     mDel: function (kind, id) { S.mDel = { kind: kind, id: id }; S.mAsk = null; },
     mDelGo: function () {

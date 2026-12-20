@@ -74,6 +74,30 @@ def parse_ollama_version(text):
     return installed, running if running and running != installed else ""
 
 
+_STALE = {"at": 0.0, "value": None}
+
+
+def stale_server(max_age=60):
+    """{"installed": X, "running": Y} when the model server running is older than the Ollama program installed
+    (an update that was never followed by a restart), else None. Asks `ollama --version`, at most once a minute."""
+    if time.time() - _STALE["at"] < max_age:
+        return _STALE["value"]
+    value = None
+    binary = find_ollama()
+    if binary:
+        try:
+            import subprocess
+
+            out = subprocess.run([binary, "--version"], capture_output=True, text=True, timeout=5)
+            installed, running = parse_ollama_version(out.stdout + out.stderr)
+            if running and installed != "-" and not at_least(running, installed):
+                value = {"installed": installed, "running": running}
+        except (OSError, subprocess.SubprocessError):
+            value = None
+    _STALE.update(at=time.time(), value=value)
+    return value
+
+
 def _numbers(text):
     out = []
     for piece in str(text).split("-")[0].split("."):
@@ -145,9 +169,12 @@ def chat(system, user, schema=None, num_ctx=8192, timeout=CHAT_TIMEOUT, num_pred
             if error.code == 400 and body.pop("think", None) is not None:  # model without thinking mode
                 data = _post("/api/chat", body, timeout=timeout)
             elif error.code == 501 and schema:  # the server cannot give structured output for this model
+                old = stale_server()
+                hint = (" Ollama %s is installed but the server running is %s: restart it (with Homebrew: brew services restart ollama)."
+                        % (old["installed"], old["running"])) if old else ""
                 raise LLMError(
                     "This model cannot return structured notes with the Ollama now running (structured output "
-                    "unavailable). Choose another model in Settings > Models, or update Ollama and restart it."
+                    "unavailable). Choose another model in Settings > Models, or update Ollama and restart it." + hint
                 ) from error
             else:
                 raise
@@ -251,7 +278,7 @@ def preflight(max_age=120):
         raise LLMError("The local model server (Ollama) is not running. Start it, then try again.")
     have = {m.get("name") for m in models()}
     if name not in have and name + ":latest" not in have:
-        raise LLMError("The summary model %s is not installed in Ollama. Choose another one in Settings > Models." % name)
+        raise LLMError("The summary model %s is not installed in Ollama. Install it, or choose another one, in Settings > Models." % name)
     ident = (name, version())
     if ident not in _CAPABLE:
         # the same context as a short note: the model server loads the model again when the context asked for changes

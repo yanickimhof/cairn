@@ -329,9 +329,10 @@ class AppTest(unittest.TestCase):
     def test_10_models_on_demand(self):
         status, listing = self.c.call("GET", "/api/models")
         self.assertEqual(status, 200)
-        self.assertEqual([m["id"] for m in listing["llm"]], ["qwen3:4b", "qwen3:8b", "qwen3:14b"])
+        self.assertEqual([m["id"] for m in listing["llm"]],
+                         ["qwen3:4b", "qwen3:8b", "qwen3:14b"] + (["qwen3.5:9b-mlx"] if sys.platform == "darwin" else []) + ["stub:1b"])  # the last one is the model chosen by hand in this test: listed, so the page says what is really used
         self.assertEqual([m["id"] for m in listing["speech"]], ["turbo", "large", "parakeet", "medium", "small"])
-        self.assertFalse(any(m["installed"] for m in listing["llm"]))
+        self.assertFalse(any(m["installed"] for m in listing["llm"] if not m.get("custom")))
         # nothing is downloaded without an explicit confirmation
         self.assertEqual(self.c.call("POST", "/api/models/install", {"kind": "llm", "id": "qwen3:4b"})[0], 400)
         self.assertEqual(self.c.call("POST", "/api/models/install", {"kind": "llm", "id": "tiny:0.6b", "confirm": True})[0], 400)

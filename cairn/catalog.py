@@ -9,6 +9,10 @@ LLM = [
     {"id": "qwen3:4b", "label": "Qwen3 4B", "bytes": int(2.5 * GB), "ram": 8, "tier": "light"},
     {"id": "qwen3:8b", "label": "Qwen3 8B", "bytes": int(5.2 * GB), "ram": 16, "tier": "standard"},
     {"id": "qwen3:14b", "label": "Qwen3 14B", "bytes": int(9.3 * GB), "ram": 32, "tier": "high"},
+    # Apple silicon only. Structured notes need an Ollama that supports it for MLX models: 0.40.11 refuses
+    # ("structured output is unavailable"), 0.40.25 answers. Tested on a short note only, not on a long meeting.
+    {"id": "qwen3.5:9b-mlx", "label": "Qwen3.5 9B (MLX)", "bytes": int(8.9 * GB), "ram": 16, "tier": "standard",
+     "min_ollama": "0.40.25", "os": "darwin"},
 ]
 
 # Optional: finds notes by meaning, not only by the words used. Installed on request, kept in the model server's own folder.

@@ -38,6 +38,15 @@ function fetchStub(path, opt) {
   else if (path.indexOf("/api/search/meaning") === 0) {
     body = { results: [{ id: "n9", title: "Meaning hit", date: "2026-10-08T08:06:00", score: 0.7, hits: [{ where: "similar", start: null, parts: [{ t: "an answer in other words", m: false }] }] }] };
   }
+  else if (path === "/api/models") {
+    const row = (id, label, extra) => Object.assign({ id, label, bytes: 5e9, ram: 16, tier: "standard", installed: false, selected: false }, extra);
+    body = {
+      speech: [row("turbo", "Whisper turbo", { installed: true, selected: true }), row("large", "Whisper large", {}), row("small", "Whisper small", {})],
+      llm: [row("qwen3:4b", "Qwen3 4B", {}), row("qwen3:8b", "Qwen3 8B", { selected: true }), row("qwen3:14b", "Qwen3 14B", {})],
+      diar: [], embed: [row("e1", "Embed one", { installed: true, selected: true }), row("e2", "Embed two", {})], job: null, server_up: true,
+      llm_status: { model: "qwen3:8b", installed: false, server_up: true, stale: null },
+    };
+  }
   else if (path === "/api/people") {
     body = { people: [{ name: "Anna", seconds: 600, voice: 2, notes: [{ id: "n1", title: "Call", date: "2026-10-08T08:06:00" }] }, { name: "Anna B", seconds: 60, voice: 0, notes: [{ id: "n2", title: "Check-in", date: "2026-10-07T08:06:00" }] }],
              unnamed: [{ id: "n3", title: "Review", date: "2026-10-06T08:06:00", labels: ["Speaker 1"] }], enabled: true, voiceprints: 1, orphans: [] };
@@ -125,6 +134,23 @@ const tipOf = (key) => { const m = page.innerHTML.match(new RegExp('data-a="cycl
   check(page.innerHTML.indexOf('data-a="autocheck"') !== -1, "settings are shown");
   check(page.innerHTML.indexOf('data-a="tr"') === -1 && page.innerHTML.indexOf('data-a="lvl"') === -1 && page.innerHTML.indexOf('data-a="polish"') === -1,
     "no global level, language or polish setting");
+
+  // models: one line per kind, the others a tap away; a chosen model that is missing is said so, not shown as in use
+  click({ "data-a": "models" });
+  await settle();
+  check(page.innerHTML.indexOf("Whisper turbo") !== -1 && page.innerHTML.indexOf("Whisper large") === -1, "only the speech model in use is listed");
+  check(page.innerHTML.indexOf("Qwen3 8B") !== -1 && page.innerHTML.indexOf("Qwen3 4B") === -1 && page.innerHTML.indexOf("Qwen3 14B") === -1, "only the summary model in use is listed");
+  check(/Non install|Not installed/.test(page.innerHTML) && page.innerHTML.indexOf('role="alert"') !== -1 && page.innerHTML.indexOf("qwen3:8b") !== -1,
+    "a missing chosen model is flagged, with a banner");  // the page may be in either language here
+  check(page.innerHTML.indexOf('data-a="mMore" data-v="llm"') !== -1, "the other summary models are a tap away");
+  click({ "data-a": "mMore", "data-v": "llm" });
+  await settle();
+  check(page.innerHTML.indexOf("Qwen3 4B") !== -1 && page.innerHTML.indexOf("Qwen3 14B") !== -1, "the other summary models open");
+  click({ "data-a": "mMore", "data-v": "llm" });
+  await settle();
+  check(page.innerHTML.indexOf("Qwen3 14B") === -1, "and close again");
+  click({ "data-a": "models" });
+  await settle();
 
   // search: a panel with a field, results with the searched words marked, a tap on a line opens the transcript there
   click({ "data-a": "find" });

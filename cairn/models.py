@@ -97,9 +97,21 @@ def listing(job):
     chosen_speech = selected_speech()
     # an installed model shows the size it really has on this computer; the catalog size is only an estimate
     out_llm = [
-        dict(m, installed=m["id"] in sizes, selected=m["id"] == chosen_llm, **({"bytes": sizes[m["id"]]} if sizes.get(m["id"]) else {}))
-        for m in catalog.LLM
+        dict({k: v for k, v in m.items() if k != "os"}, installed=m["id"] in sizes, selected=m["id"] == chosen_llm,
+             **({"bytes": sizes[m["id"]]} if sizes.get(m["id"]) else {}))
+        for m in catalog.LLM if m.get("os") in (None, sys.platform)
     ]
+    if not any(m["id"] == chosen_llm for m in out_llm):  # a model chosen by hand: shown, so the page says what is really used
+        have = chosen_llm in sizes or chosen_llm + ":latest" in sizes
+        out_llm.append({"id": chosen_llm, "label": chosen_llm, "custom": True, "installed": have, "selected": True,
+                        "bytes": sizes.get(chosen_llm) or sizes.get(chosen_llm + ":latest") or 0, "ram": 0, "tier": "standard"})
+    up = llm.available()
+    llm_status = {
+        "model": chosen_llm,
+        "installed": chosen_llm in sizes or chosen_llm + ":latest" in sizes,
+        "server_up": up,
+        "stale": llm.stale_server() if up else None,
+    }
     out_speech = []
     for m in speech_entries():
         have = speech_installed(m)
@@ -114,7 +126,7 @@ def listing(job):
         dict(m, installed=embed.installed(m["id"]), selected=m["id"] == chosen_embed, **({"bytes": sizes[m["id"]]} if sizes.get(m["id"]) else {}))
         for m in catalog.EMBED
     ]
-    return {"llm": out_llm, "speech": out_speech, "diar": diar_entries(), "embed": out_embed, "job": job, "server_up": llm.available()}
+    return {"llm": out_llm, "speech": out_speech, "diar": diar_entries(), "embed": out_embed, "job": job, "server_up": up, "llm_status": llm_status}
 
 
 class Downloader:

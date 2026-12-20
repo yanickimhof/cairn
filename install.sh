@@ -47,7 +47,7 @@ fi
 profile_ram()    { case "$1" in light) echo 8 ;; standard) echo 16 ;; high) echo 32 ;; esac; }
 profile_llm()    { case "$1" in light) echo "qwen3:4b" ;; standard) echo "qwen3:8b" ;; high) echo "qwen3:14b" ;; esac; }
 profile_speech() { case "$1" in light | standard) echo turbo ;; high) echo large ;; esac; }
-llm_tenths()     { case "$1" in qwen3:4b) echo 25 ;; qwen3:8b) echo 52 ;; qwen3:14b) echo 93 ;; *) echo 0 ;; esac; }   # tenths of a GB
+llm_tenths()     { case "$1" in qwen3:4b) echo 25 ;; qwen3:8b) echo 52 ;; qwen3:14b) echo 93 ;; qwen3.5:9b-mlx) echo 89 ;; *) echo 0 ;; esac; }   # tenths of a GB
 speech_tenths()  { case "$1" in turbo) echo 16 ;; large) echo 31 ;; *) echo 0 ;; esac; }
 speech_repo()    { case "$ENGINE:$1" in
   mlx:turbo) echo "mlx-community/whisper-large-v3-turbo" ;;
