@@ -208,7 +208,7 @@ class App:
         url = "https://api.github.com/repos/%s/releases?per_page=5" % config.REPO
         request = urllib.request.Request(url, headers={"User-Agent": "Cairn", "Accept": "application/vnd.github+json"})
         try:
-            with netguard.allow("update check"), urllib.request.urlopen(request, timeout=10) as response:  # nosec B310 (fixed https URL)
+            with netguard.open_url(request, ("api.github.com",), timeout=10, reason="update check") as response:  # nosec B310 (fixed https URL, every redirect checked)
                 releases = json.load(response)
         except (urllib.error.URLError, OSError, ValueError):
             raise ApiError(502, "update_check_failed")

@@ -904,7 +904,14 @@ class UnitTest(unittest.TestCase):
         from cairn import config, server
 
         def fake(payload):
-            return mock.patch("urllib.request.urlopen", return_value=io.BytesIO(json.dumps(payload).encode()))
+            import contextlib
+
+            @contextlib.contextmanager
+            def opened(request, hosts, timeout=10, reason=""):
+                self.assertEqual(tuple(hosts), ("api.github.com",))  # the update check may reach GitHub and nothing else
+                yield io.BytesIO(json.dumps(payload).encode())
+
+            return mock.patch("cairn.netguard.open_url", opened)
 
         app = server.App.__new__(server.App)
         with fake([{"tag_name": "v9.0.0", "prerelease": True, "draft": False}, {"tag_name": "v99.0.0", "draft": True}]):
